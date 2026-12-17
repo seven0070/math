@@ -1,0 +1,29 @@
+{
+  "Opening": [
+    "A checker reads the labels and compares edge endpoints. With adjacency lists, two-color propagation also takes linear time because a vertex enters the queue once. Trying all three-color labels would permit up to 3^n attempts, an upper bound for this strategy only.",
+    "Failure of one candidate means there exists a bad assignment. Rejection requires every assignment to fail. In K4, four vertices must share three colors, so some adjacent pair must match, whatever we try.",
+    "Fix one vertex red in each component. With two colors, the opposite label is forced at each step. With three, record a set of allowable labels. The set may have two members, so the old transition rule is incomplete.",
+    "At four vertices exactly one of 64 graphs resists three colors. At five vertices 66 of 1,024 do. Is every five-vertex obstruction explained by a copy of K4? Counts alone leave that question open.",
+    "A coloring maps vertices to a complete graph on the available colors, preserving edges. Adjacent vertices cannot collapse to a single point. A triangle maps to K3, but four mutually adjacent vertices cannot.",
+    "Give one observer a labeled triangle and another a blank one. The first can verify immediately. The second can put three different colors on the three vertices. Even this easy case separates the tasks without separating their complexity classes.",
+    "Start with a three-colored triangle and add a fourth vertex. If it touches just two corners, use the remaining color. Once it touches all three, no color remains. The transition uses the fact that every triangle requires all three colors.",
+    "For two colors, every edge forces a difference of one modulo two. For three colors, a nonzero difference can be one or two modulo three. Choosing a single difference for every oriented edge may discard valid solutions.",
+    "An odd cycle blocks two colors. A triangle is itself an odd cycle, yet three labels suffice. So the old obstruction no longer certifies failure.",
+    "Place red, blue and green counters on a triangle. A fourth counter touching every one must repeat a neighbor. That explains K4. It does not say all harder boards contain one."
+  ],
+  "Review": [
+    "The pigeonhole argument checks all assignments at once. For this fixed board it avoids enumerating 81 possibilities.",
+    "The first choice of red is safe by permuting the colors in each component. The later two-way choice is a limitation of the rule, not a proof that every algorithm must branch.",
+    "The 66 failures can be investigated by counting graphs with a K4 and comparing the totals. Counting copies without removing duplicates would overcount.",
+    "The map argument implies every graph with a K4 fails. Its converse needs a separate argument even on five vertices.",
+    "Erasing the labels sends both tasks to the same underlying triangle. Easy verification alone does not specify how to reverse the erasure.",
+    "Change which corner is missing. The fourth vertex can copy the missing corner's color in all three cases, regardless of the names of colors.",
+    "Orient the edges of a triangle along a cycle. Three increments of one close modulo three. Reverse just one arrow and the fixed-increment rule can fail even though the triangle remains colorable.",
+    "Odd cycles of every length at least three can use three colors. Alternate two along all but the last vertex, then give that vertex the third.",
+    "The counter demonstration proves a local obstruction. On six vertices, join a new hub to every vertex of a five-cycle. Its neighbors would need two colors, which is impossible, yet there is no K4.",
+    "The 3^n count describes possible labelings. For an edgeless graph, even the first candidate works. Separate possible candidates from those actually tested."
+  ],
+  "Summary": [
+    "The triangle accepts three colors and K4 cannot. A single colored neighbor no longer forces the next color. The queue algorithm matched exhaustive checking for two colors in 1,099 finite cases. The hub joined to a five-cycle shows that absence of K4 does not ensure three-colorability. No general running-time lower bound follows. The new five-vertex experiment accounts for all 66 failures. Exactly 55 graphs contain one four-clique, 10 contain two, and one contains five. This counts 55 + 20 + 5 = 80 occurrences across 66 distinct graphs. Here is a direct count. Choose the omitted vertex in five ways. If it has at most two neighbors in the clique, there are 1 + 4 + 6 = 11 choices and the clique is unique. That gives 55 graphs. Three neighbors yield a complete graph missing one edge, with 10 choices for that edge. Four neighbors yield the complete graph. The 66 total matches the exhaustive test."
+  ]
+}

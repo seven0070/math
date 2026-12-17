@@ -1,0 +1,26 @@
+{
+  "version": "0.5.85",
+  "example": false,
+  "hashes": {
+    "AGENTS.md": "f13ff8e053f21c88e14281ae409d0a51bdaf62aef3c203f726dd866729efc459",
+    "artifact.md": "58afd0def782f2e0348a1345a929d4451298b78ff5c34ee09d1f0007ea1a0819",
+    "notes/assignment.md": "4499cd755dbb2dfd931d426c4e0ea942488883254f9300ff625e33f3fb61900f",
+    "notes/sections.json": "d8f4f93f39a5de4519e6d8b5958f3235abd50add6c53665a4f98e19179093362",
+    "notes/session-logs/README.md": "45ef0b0c4f6f7d3042d02b75544c244a75d3a67ffeb5ccc9f2a6d65026dfbd8c",
+    "notes/workflows.json": "ef0e6007545fdc9f2e41dcee313eecb71640611df90540c7989a7fde02e4aaa1",
+    "project.json": "65449bfddfdbbdc8f8cee6fc6d2e7d6378aab46f6c29fc9a041a503fa26f2697",
+    "requests.json": "6f227ea45dce583ff8ae7012a67384e5993a1dbc747b297d8f57b786923f298d",
+    "roles/01.md": "c10b03e0b392bf2c72f6feeeaa9022e0c4f8b8ccf8b952d3bc45efcfc57679b4",
+    "roles/02.md": "9c12c8b53cb116bca7762c4e802b32c2d6a03b4e22db755da84c76e905d75b55",
+    "roles/03.md": "197249395f2754305c4eadc795d53db865a01544c98f9887f013388de92b030c",
+    "roles/04.md": "ffa587c7f4fc9ff4c08873d3ad5a2f5d58ed1e12167386e4fcb3942b6fbb1928",
+    "roles/05.md": "700405e0204e3db8968b696a995ae229c5df05ce072bc3b815070052537b8612",
+    "roles/06.md": "b8ef2797f1f67bac5880e4758b736130d31f08037bd5144adaba91b9d5211ab8",
+    "roles/07.md": "9dd3905fd55c90872ca3a06748ef15bc99fc7cfc5fc6931f388e4700d3b82781",
+    "roles/08.md": "afe1cef28277b7482e54a0eabb61dec67407170620935aae571dfaaf95fb7081",
+    "roles/09.md": "b7d0c7473cd69899481ffe1f1c3e886a2cfe858189735748eada7448eb443fdc",
+    "roles/10.md": "fdbfc3453fc61b3e1184fd27cfc97498049c9b24b1850fba16f45c3cfccf11e4",
+    "notes/source.json": "282996cc09b63c50cb3204268b0f5830d82dbb0f37a6e8b1ae65b4cb25fb1272"
+  },
+  "mode": "local preparation"
+}

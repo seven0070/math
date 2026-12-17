@@ -1,0 +1,11 @@
+{
+  "lead": 2,
+  "reviewer": 10,
+  "state": "Proposed",
+  "title": "When do two ways of sampling agree?",
+  "claim": "Evaluate the principal claim of the supplied text. Translate the claim into a quantified statement. Write its logical negation. Name the object that would witness failure.",
+  "test": "Provide the strongest justified conclusion and a counterexample to one overstatement.",
+  "evidence": "",
+  "review": "",
+  "next": "Look for a switch between a single graph, all graphs of one size and all sizes."
+}

@@ -1,0 +1,3 @@
+Albert Einstein • Historical reference — On the Electrodynamics of Moving Bodies (1905), section 1, defining simultaneity using clocks.
+Editorial paraphrase and modern application. The clock synchronization discussion gives a procedure for comparing times at different locations. In a computational comparison, specify what each observer receives before timing starts.
+Reference link • https://fourmilab.ch/etexts/einstein/specrel/specrel.pdf

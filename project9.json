@@ -1,0 +1,11 @@
+{
+  "title": "Deletion policies · Reachable terminal shapes ≥ 2",
+  "lead": 8,
+  "reviewer": 4,
+  "state": "Refuted",
+  "claim": "On seven-vertex simple graphs without a three-coloring, delete only edges that preserve this property until stuck. Compare terminal shapes under a uniform next move and a uniform full legal sequence. If reachable terminal shapes ≥ 2, the two distributions differ.",
+  "test": "Fit the rule on all applicable shapes of at most 12 edges. Check matching shapes with 13–21 edges using exact fractions.",
+  "evidence": "Matched 8 initial shapes. Among 146 further matching shapes, 1 contradicted the prediction. Shape F has edges 12, 15, 16, 17, 24, 26, 27, 34, 35, 37, 45, 46, 56. Each pair of digits denotes an edge. Terminal odds for next move versus full sequence: Shape A 1/2 versus 1/2, Shape B 1/2 versus 1/2.",
+  "review": "Automated finite check only. The supplied example contradicts the claim.",
+  "next": "Recalculate the example from the edge list. Which assumptions about terminal shapes or vertex count are essential?"
+}

@@ -1,0 +1,85 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'"><title>Renaissance 08 · Seven graph shapes</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f5ee;color:#173e39;font:16px/1.55 system-ui;max-width:1130px;margin:auto;padding:34px 5%}header,small{font:700 12px/1.6 system-ui;letter-spacing:2px;color:#964422}header{border-bottom:2px solid #153e39;padding-bottom:13px}h1,h2{font:normal clamp(36px,5.8vw,68px)/1.06 Georgia;margin:26px 0 14px}h2{font-size:30px}p{max-width:830px}.stats{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid #adbfb7;padding:15px 0;margin:24px 0;gap:10px}.stats b{display:block;font:36px Georgia}.grid{display:grid;grid-template-columns:49% 48%;gap:3%}svg{width:100%;max-height:410px}button{background:#e1e9e1;color:#183f3b;padding:10px 14px;margin:4px 4px 4px 0;border:1px solid transparent;cursor:pointer;border-radius:6px;font:600 15px system-ui}button[aria-pressed=true]{background:#185247;color:white}button:hover,button:focus-visible{border-color:#b44f2b;outline:2px solid #b44f2b}article{background:#173e39;color:white;padding:20px 22px;margin:12px 0;border-radius:10px}article small{color:#ffc391}article p{margin:6px 0}#number{font:28px Georgia}#edges button{min-width:58px;padding:9px 11px}#edges button[aria-pressed=true]{background:#9b4427}#tabs{display:grid;grid-template-columns:repeat(7,1fr)}#tabs button{font-size:18px}#tabs span{font:13px system-ui;display:block}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}th,td{padding:11px;border-bottom:1px solid #c7d5ca}th{background:#e0e9e2}summary{cursor:pointer;font-weight:bold}details{margin:22px 0}tr[data-current=yes]{background:#f2e4d7}aside{padding:16px;border-left:3px solid #a44626;background:#edeadf}footer{font-size:13px;margin-top:24px}#legend{font-size:14px} @media(max-width:740px){.grid{display:block}#tabs button{padding:7px 3px;font-size:16px}#tabs span{font-size:11px}.stats b{font-size:27px}.stats{font-size:13px}body{padding:18px 4%}td,th{padding:7px;font-size:14px}}
+</style>
+<header>RENAISSANCE &nbsp; / &nbsp; 08 &nbsp; · &nbsp; GRAPH ATLAS</header>
+<h1>When every edge matters</h1>
+<p>On seven labeled vertices, 9,390 simple graphs resist three-coloring even though they contain neither a four-clique nor a five-cycle with a hub. Of those, <b>1,470 become three-colorable after removing any single edge.</b> They have just two shapes, A and B, once vertex labels are ignored.</p>
+<div class=stats><div><b>9,390</b> graphs examined</div><div><b>116,550</b> single-edge tests</div><div><b>1,470</b> edge-minimal graphs</div></div>
+<h2>Try removing an edge</h2><p>Choose a shape, then a numbered edge. Each trial starts from the original graph. A proper coloring gives adjacent vertices different colors.</p>
+<nav id=tabs aria-label="Graph shapes"></nav>
+<div class=grid><div>
+<svg id=plot viewBox="0 0 420 405" role=img aria-label="Seven numbered vertices and the edges of the selected graph"></svg>
+<p id=legend></p></div>
+<div><h2 id=heading></h2><p id=info></p><div id=edges></div><button id=reset>Restore original</button>
+<article aria-live=polite><small id=action></small><p id=number></p><p id=outcome></p></article><p id=summary></p></div></div>
+<h2>Seven shapes under relabeling</h2>
+<p>Each row represents all the graphs obtainable by renaming vertices. The last column counts which single-edge deletions still resist three colors. For example, F can become A in two ways or D in two ways.</p>
+<div class=scroll><table><thead><tr><th>Shape</th><th>Graphs</th><th>Edges</th><th>Deletions that restore coloring</th><th>Still uncolorable</th></tr></thead><tbody id=rows></tbody></table></div>
+<h2>Does deletion order matter?</h2>
+<aside><b>Yes, but only for shape F in this set.</b> Follow deletions that preserve failure of three-coloring. F can go straight to A, or go through D to B. The other six shapes each lead to only one minimal shape. This follows from the complete transition table above.</aside>
+<details><summary>Definitions and verification</summary>
+<p>A four-clique has every possible edge among four vertices. A wheel here requires five vertices in a cycle and a sixth joined to all five. Extra edges are permitted. Removing an edge cannot create either forbidden subgraph. So a deletion that still resists three colors must remain in the original set of 9,390.</p>
+<p>The Python experiment filtered all 2,097,152 labeled simple graphs on seven vertices, tried every edge deletion in this subset and generated all 5,040 vertex permutations for each new representative. A separate C++ search confirmed the number of deletions preserving non-colorability for each labeled graph. The counts refer to this finite family. They do not resolve P versus NP.</p>
+<p>The interactive test checks all 2,187 assignments of three named colors locally. Distinct permutations of the colors count separately. Crossing lines do not introduce vertices. The letters A–G are local identifiers for this atlas.</p></details>
+<footer>Computed offline · Reproduction code and machine-readable results are included in Renaissance 8.0.</footer>
+<script>
+const data=ATLAS_DATA
+const $=id=>document.getElementById(id),nameOf=i=>'ABCDEFG'[i]
+function node(tag,s){let n=document.createElement(tag);n.textContent=s;return n}
+function svg(tag,attrs,t){
+ let n=document.createElementNS('http://www.w3.org/2000/svg',tag)
+ for(const k in attrs)n.setAttribute(k,attrs[k])
+ if(t)n.textContent=t
+ $('plot').append(n)
+}
+function solve(edges){
+ let count=0,first
+ for(let m=0;m<2187;m++){
+   let t=m,c=[null]
+   for(let v=1;v<=7;v++){c.push(t%3);t=Math.floor(t/3)}
+   if(edges.every(([u,v])=>c[u]!==c[v])){count++;if(!first)first=c}
+ }
+ return {count,first}
+}
+let current=0
+function show(j){
+ const r=data[current],P=r.edges.filter((e,i)=>i!==j),{count,first}=solve(P)
+ if(count!==(j<0?0:r.colorings[j]))throw Error('Color count mismatch')
+ $('plot').replaceChildren()
+ r.edges.forEach(([u,v],i)=>{
+   const [x1,y1]=r.layout[u],[x2,y2]=r.layout[v]
+   svg('line',{x1,y1,x2,y2,stroke:i===j?'#be4a22':'#48665e','stroke-width':i===j?3.5:2.2,'stroke-dasharray':i===j?'7 5':'none'})
+ })
+ for(let v=1;v<=7;v++){
+   const [x,y]=r.layout[v]
+   svg('circle',{cx:x,cy:y,r:21,fill:first?['#14564c','#984022','#474592'][first[v]]:'#fffefa',stroke:'#173e39','stroke-width':2})
+   svg('text',{x,y:y+6,'text-anchor':'middle','font-weight':700,fill:first?'white':'#143c38'},String(v))
+ }
+ Array.from($('edges').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===j)))
+ $('action').textContent=j<0?'ORIGINAL GRAPH':'REMOVED '+r.edges[j].join('–')
+ $('number').textContent=count+' valid assignments'
+ $('outcome').textContent=count?'Three colors now suffice. One valid assignment is shown.':j<0?'This graph needs more than three colors.':'Three colors still fail. Try a different edge.'
+ $('legend').textContent=(j<0?'':'The dashed edge is excluded. ')+(first?'Color groups · '+[0,1,2].map(x=>[1,2,3,4,5,6,7].filter(v=>first[v]===x).join(', ')).join(' / '):'White circles mean no valid three-coloring exists.')
+}
+function select(i){
+ current=i
+ const r=data[i]
+ Array.from($('tabs').children).forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)))
+ Array.from($('rows').children).forEach((row,k)=>row.dataset.current=k===i?'yes':'no')
+ $('heading').textContent='Shape '+nameOf(i)+' · '+r.edges.length+' edges'
+ $('info').textContent=r.size.toLocaleString('en-US')+' labeled graphs · '+(r.minimal?'Edge-minimal':'Not edge-minimal')
+ $('edges').replaceChildren()
+ r.edges.forEach((edge,k)=>{let b=node('button',edge.join('–'));b.onclick=()=>show(k);$('edges').append(b)})
+ $('summary').textContent=r.minimal?'Every deletion restores three-colorability.':'Try removing '+r.edges.find((_,j)=>!r.colorings[j]).join('–')+' and compare it with '+r.edges.find((_,j)=>r.colorings[j]).join('–')+'.'
+ show(-1)
+}
+data.forEach((r,i)=>{
+ const b=node('button',nameOf(i));b.append(node('span',r.size.toLocaleString('en-US')));b.onclick=()=>select(i);$('tabs').append(b)
+ const tr=node('tr','')
+ for(const value of [nameOf(i),r.size.toLocaleString('en-US'),r.edges.length,r.colorings.filter(Boolean).length+' of '+r.edges.length,Object.entries(r.targets).map(([k,v])=>nameOf(+k)+' × '+v).join(', ')||'None'])tr.append(node('td',value))
+ $('rows').append(tr)
+})
+$('reset').onclick=()=>show(-1)
+select(0)
+</script></html>

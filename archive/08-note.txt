@@ -1,0 +1,3 @@
+Carl Friedrich Gauss • Historical reference — Disquisitiones Arithmeticae (1801), section I, congruences.
+Editorial paraphrase and modern application. Congruences identify integers that differ by a multiple of a modulus. If graph edge constraints are translated into congruences, test whether each possible residue corresponds to a permitted color.
+Reference link • https://library.si.edu/digital-library/book/disquisitionesa00gaus

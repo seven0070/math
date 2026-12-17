@@ -1,0 +1,11 @@
+{
+  "lead": 1,
+  "reviewer": 3,
+  "state": "Proposed",
+  "title": "When do two ways of sampling agree?",
+  "claim": "Evaluate the principal claim of the supplied text. Fix the unit of work and the representation. Compare a compact representation with an explicit one on the same instance.",
+  "test": "Give a resource table for input, working storage and output. Separate one-time setup from repeated operations.",
+  "evidence": "",
+  "review": "",
+  "next": "Check whether a constant-time operation hides a growing object."
+}

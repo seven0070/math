@@ -1,0 +1,3 @@
+John von Neumann • Historical reference — First Draft of a Report on the EDVAC (1945), sections 2–3, computing components and memory.
+Editorial paraphrase and modern application. The EDVAC report describes memory, control, arithmetic and input/output as distinct functions. For an algorithm, list what the machine must store and what it must read again. A resource list does not establish a lower bound.
+Reference link • https://web.mit.edu/sts.035/www/PDFs/edvac.pdf

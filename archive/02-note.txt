@@ -1,0 +1,3 @@
+Kurt Gödel • Historical reference — Letter to John von Neumann, March 20, 1956, on the cost of finding bounded proofs.
+Editorial paraphrase and modern application. The letter asks about the work required to search for formal proofs subject to a length bound. Keep proof length separate from time spent finding a proof. This is historical context for a modern complexity question, not a claim that Gödel stated today's definitions.
+Reference link • https://www.cs.cmu.edu/~cdm/resources/GoedelvonNeumann.pdf

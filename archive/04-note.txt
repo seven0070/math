@@ -1,0 +1,3 @@
+Srinivasa Ramanujan • Historical reference — Some Properties of p(n), the Number of Partitions of n (1919), arithmetic regularities of partition counts.
+Editorial paraphrase and modern application. Partition counts exhibit congruences on selected arithmetic progressions. Look for structure in a table of counts, then reserve a fresh case for testing a proposed pattern.
+Reference link • https://ramanujan.sirinudi.org/Volumes/published/ram25.pdf

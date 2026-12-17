@@ -1,0 +1,166 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Renaissance 07 • Research lab</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1250px;padding:32px 5%;background:#f7f5ef;color:#153d38;font:16px/1.5 system-ui}header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;border-bottom:2px solid #19433d;padding-bottom:12px}small,header b{font-size:12px;letter-spacing:2px;color:#914329}h1,h2,h3{font:normal clamp(34px,4.6vw,58px)/1.07 Georgia;margin:26px 0 14px}h2{font-size:29px}h3{font-size:23px}button,select,input,textarea{font:inherit;border-radius:7px;border:1px solid #acbfb8;color:#153d38;background:#fffefa;padding:10px;margin:4px 0 9px}input,textarea,select{width:100%}button{cursor:pointer;background:#155247;color:white;margin-right:4px;border:1px solid transparent;padding:9px 14px}button.alt,nav button{background:#e3ebe5;color:#154237}button:hover,button[aria-pressed=true]{background:#934424;color:white}button:focus-visible{outline:3px solid #ca8d42}nav button{margin-bottom:2px}a{color:#116454}label{font-weight:600;display:block}label textarea,label select,label input{font-weight:400}article{border-radius:12px;padding:20px 24px;background:#163f3a;color:white;margin:16px 0}article small{color:#ffd1ac}article p{margin-bottom:0}p{white-space:pre-wrap;overflow-wrap:anywhere}.cols{display:grid;grid-template-columns:54% 42%;gap:4%}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}aside,section,div{min-width:0}svg{width:100%;max-height:390px}#edges{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}#edges button{padding:7px 0;margin:0;background:#e3ebe5;color:#17443b;font-weight:bold}#edges button[aria-pressed=true]{background:#17554d;color:white}#edges button:hover{border:2px solid #e58844;padding:6px 0}details{border-top:1px solid #c3d1ca;padding:14px 0}summary{cursor:pointer;font-weight:bold}#msg{color:#914329;font-weight:600}#team{display:grid;grid-template-columns:1fr 1fr;gap:8px}#team button{text-align:left;margin:0}#team span{display:block;font-size:13px}#numbers{font-size:14px}#numbers p{display:flex;justify-content:space-between;gap:12px;margin:5px 0;border-bottom:1px solid #ccdad4;padding:6px 0}#numbers b{font-size:18px}#counts{font-size:18px}#notes{min-height:130px}#brief{font-size:14px}footer{margin:28px 0;color:#44635f;font-size:14px}
+@media(max-width:760px){.cols,.row{display:block}body{padding-top:18px}#team button{font-size:14px}nav button{padding:8px;font-size:14px}#edges{font-size:14px}}
+</style>
+<header><b>RENAISSANCE &nbsp; / &nbsp; 07</b><nav><button data-page=graph>Graph lab</button><button data-page=board>Projects</button><button data-page=methods>Researchers</button></nav></header>
+<p id=msg role=status></p>
+<section id=graph>
+<h1>Can three colors suffice?</h1>
+<p>A proper coloring gives neighboring vertices different colors. Switch any of the 21 possible edges on or off. The lab checks all 2,187 assignments of three named colors each time.</p>
+<div class=cols><div>
+<svg id=picture viewBox="0 0 440 365" role=img aria-label="Graph on seven numbered vertices"></svg>
+<div id=edges></div><p>Dark buttons are present edges. Crossings are not vertices. Uncolored circles indicate that no three-coloring exists.</p>
+<button id=reset>Restore counterexample</button><button id=empty class=alt>Remove all edges</button><button id=wheel class=alt>Try a wheel</button></div>
+<aside><article aria-live=polite><small>CURRENT GRAPH</small><h2 id=verdict></h2><p id=counts></p><p id=facts></p></article>
+<button id=deletion>Test every single-edge deletion</button><p id=delta></p><button class=alt id=record>Start project with these results</button>
+<h2>All seven-vertex graphs</h2><div id=numbers></div><p>These fixed counts use labeled simple graphs. A four-clique consists of four mutually adjacent vertices. A wheel here is a five-cycle plus a hub adjacent to all five vertices. Extra edges are allowed.</p></aside></div>
+<details open><summary>Why the original counterexample works</summary><p id=argument></p><p>The six-vertex argument for a degree-four vertex leaves just one nonneighbor. At seven vertices there can be two, and they may be adjacent. For vertex 2 they are 1 and 5.</p></details>
+<details><summary>How the complete count was checked</summary><p>There are 21 edge positions, each present or absent. The bundled Python program classifies all 2²¹ graphs by combining sets of graph masks. The separate C++ checker visits graphs one at a time, assigns colors recursively and searches for five-cycles among the neighbors of each possible hub. Both gave the same four category counts. These finite checks do not settle P versus NP.</p></details>
+</section>
+<section hidden id=board><h1>Research projects</h1><p>Save a snapshot after each decision. The journal lives in this browser when local storage is available. Download a JSON copy for reliable transfer.</p>
+<div class=cols><div>
+<label>Project title<input id=title maxlength=150></label>
+<div class=row><label>Lead<select id=lead></select></label><label>Reviewer<select id=reviewer></select></label></div>
+<label>State<select id=state><option>Proposed</option><option>Testing</option><option>In review</option><option>Supported in scope</option><option>Refuted</option><option>Inconclusive</option></select></label>
+<label>Claim<textarea id=claim maxlength=2400 rows=3></textarea></label>
+<label>Test plan<textarea id=test maxlength=2400 rows=4></textarea></label>
+<label>Evidence and scope<textarea id=evidence maxlength=2400 rows=6></textarea></label>
+<label>Review and objections<textarea id=review maxlength=2400 rows=5></textarea></label>
+<label>Next question<textarea id=next maxlength=2400 rows=3></textarea></label>
+<button id=save>Save snapshot</button><button id=download class=alt>Download JSON</button><p id=feedback role=status></p>
+</div><aside><button id=new>New project</button><button class=alt id=load>Import JSON</button><input type=file accept=".json" hidden id=file>
+<article><small>ASSIGNED METHODS</small><p id=plan></p></article><p id=needed></p>
+<h2>Seminar prompt</h2><p>Use this brief in your AI chat. No automatic messages are sent. Review judgments are entered by the operator.</p>
+<textarea id=brief readonly rows=9 aria-label="Seminar prompt"></textarea><button id=copy>Copy brief</button>
+<h2>Saved snapshots</h2><div id=history></div>
+</aside></div></section>
+<section hidden id=methods><h1>Ten ways to test a claim</h1><p>The methods and pairings are modern design choices inspired by historical sources. They do not reconstruct anyone’s private thoughts or establish that a simulation matches the person.</p>
+<div class=cols><div id=team></div><aside><small id=role></small><h2 id=person></h2><div id=profile></div><a id=source target=_blank rel=noreferrer></a><p><button id=assign>Assign this pair to project</button></p></aside></div></section>
+<footer>Local research workspace · No automatic network requests · Source links open external sites.</footer>
+<script>
+const D={"profiles": {"1": "John von Neumann\nResource accounting\n\nHistorical reference — First Draft of a Report on the EDVAC (1945), sections 2–3, computing components and memory.\nDesigned method — Break the proposed solution into operations. Count storage, data movement and repeated work. Name one cost hidden by the notation.\nGuiding question — Where is the work paid for?\n\nModern application designed for this simulation\nPlan — Fix the unit of work and the representation. Compare a compact representation with an explicit one on the same instance.\nOutput — Give a resource table for input, working storage and output. Separate one-time setup from repeated operations.\nAudit — Check whether a constant-time operation hides a growing object.\nIllustration — A single Boolean combination of graph tables still touches many machine words.\nSuggested project reviewer — Alan Turing. Follow the assigned reviewer order in an actual seminar.", "2": "Kurt Gödel\nLogical audit\n\nHistorical reference — Letter to John von Neumann, March 20, 1956, on the cost of finding bounded proofs.\nDesigned method — Write down the quantifiers. Distinguish existence from an effective procedure. Identify precisely what a failed search rules out.\nGuiding question — What follows from failure?\n\nModern application designed for this simulation\nPlan — Translate the claim into a quantified statement. Write its logical negation. Name the object that would witness failure.\nOutput — Provide the strongest justified conclusion and a counterexample to one overstatement.\nAudit — Look for a switch between a single graph, all graphs of one size and all sizes.\nIllustration — One graph without the wheel can disprove necessity. A table of examples cannot establish it at every size.\nSuggested project reviewer — Richard Feynman. Follow the assigned reviewer order in an actual seminar.", "3": "Alan Turing\nExecutable procedure\n\nHistorical reference — On Computable Numbers, with an Application to the Entscheidungsproblem (1936), sections 1–2, machine configurations.\nDesigned method — Specify inputs, state transitions and stopping conditions. Trace a tiny example and explain why every run terminates.\nGuiding question — What does the machine do next?\n\nModern application designed for this simulation\nPlan — Choose a state invariant. Trace one accepted and one rejected instance, then bound the remaining transitions.\nOutput — Supply a reproducible decision procedure and a termination argument.\nAudit — Check boundary states such as the empty assignment or an unused color.\nIllustration — Treat color names as interchangeable only if every equivalence class retains a representative.\nSuggested project reviewer — Carl Friedrich Gauss. Follow the assigned reviewer order in an actual seminar.", "4": "Srinivasa Ramanujan\nPattern discovery\n\nHistorical reference — Some Properties of p(n), the Number of Partitions of n (1919), arithmetic regularities of partition counts.\nDesigned method — Tabulate small cases. Group by a residue or symmetry. Offer a precise conjecture and a case where it might break. Label observations as evidence.\nGuiding question — Which pattern survives another case?\n\nModern application designed for this simulation\nPlan — Separate the cases used to guess a pattern from cases held back to test it. Try a change of indexing or grouping.\nOutput — State a conjecture before reporting its test result. Label a post hoc explanation explicitly.\nAudit — Ask whether a repeated pattern reflects duplicated labels rather than an invariant.\nIllustration — The wheel accounts for every exception at six vertices. Test seven before generalizing.\nSuggested project reviewer — Kurt Gödel. Follow the assigned reviewer order in an actual seminar.", "5": "Alexander Grothendieck\nStructure and maps\n\nHistorical reference — Éléments de géométrie algébrique I (1960), with Jean Dieudonné, schemes and morphisms.\nDesigned method — Describe objects through maps that preserve the relevant structure. Show what is lost by a change of representation. Translate the result back.\nGuiding question — What must a map preserve?\n\nModern application designed for this simulation\nPlan — Specify domain, codomain and preserved relations. Test both directions of the proposed correspondence on the smallest examples.\nOutput — Write the forward map and either a reverse argument or a precise loss of information.\nAudit — Try a map that collapses two nonadjacent vertices.\nIllustration — A three-coloring is a homomorphism into a triangle. It does not require an injective embedding.\nSuggested project reviewer — Leonhard Euler. Follow the assigned reviewer order in an actual seminar.", "6": "Albert Einstein\nOperational definitions\n\nHistorical reference — On the Electrodynamics of Moving Bodies (1905), section 1, defining simultaneity using clocks.\nDesigned method — Replace an ambiguous term with an observation protocol. Compare two observers who have different information. Identify the assumption explaining their difference.\nGuiding question — What can each observer see?\n\nModern application designed for this simulation\nPlan — Describe the observation protocol before naming a quantity. Compare two measurements made with different conventions.\nOutput — Report the invariant conclusion and the conclusion that depends on convention.\nAudit — Repeat with unlabeled objects or a different unit of cost.\nIllustration — A change of vertex names can change an edge mask while preserving colorability.\nSuggested project reviewer — John von Neumann. Follow the assigned reviewer order in an actual seminar.", "7": "Isaac Newton\nLimiting cases\n\nHistorical reference — Principia, Book I, Section I (1687), first and last ratios of quantities.\nDesigned method — Start with a tractable family. Vary one condition at a time. Justify any step from a family of examples to a general law.\nGuiding question — Where does the simple case break?\n\nModern application designed for this simulation\nPlan — Choose a base case, vary one parameter and isolate the first step where the argument fails. Check whether the bound is uniform.\nOutput — Give a boundary case and a statement of exactly which assumption was lost.\nAudit — Test whether the same conclusion can survive by a different argument.\nIllustration — A degree-four vertex on six vertices has one nonneighbor. At seven it has two, which may be adjacent.\nSuggested project reviewer — Alexander Grothendieck. Follow the assigned reviewer order in an actual seminar.", "8": "Carl Friedrich Gauss\nModular consistency\n\nHistorical reference — Disquisitiones Arithmeticae (1801), section I, congruences.\nDesigned method — Encode a constraint arithmetically. Derive a necessary condition, then check sufficiency separately. State the domain of each variable.\nGuiding question — Can the equations agree?\n\nModern application designed for this simulation\nPlan — State the modulus and domain. Check all residues for the smallest obstruction, then separate necessary and sufficient conditions.\nOutput — Give an arithmetic certificate and explain how to translate it back.\nAudit — Try a noninvertible coefficient before canceling any factor.\nIllustration — A coloring by residues modulo three requires neighboring labels to differ. A fixed orientation need not give a fixed difference.\nSuggested project reviewer — Srinivasa Ramanujan. Follow the assigned reviewer order in an actual seminar.", "9": "Leonhard Euler\nGraph invariants\n\nHistorical reference — Solutio problematis ad geometriam situs pertinentis (published 1741), the Königsberg bridges.\nDesigned method — Discard irrelevant geometry. Track what changes along a walk. Give a small obstruction and check whether it characterizes every failure.\nGuiding question — What survives every step?\n\nModern application designed for this simulation\nPlan — Reduce the picture to incidences. Locate a minimal local obstruction, then try removing a vertex or edge.\nOutput — Provide an explicit edge list, the obstruction, and one perturbation test.\nAudit — Check connectivity, repeated vertices and hidden dependence on the drawing.\nIllustration — A hub for a five-cycle must have degree at least five. A graph of maximum degree four rules it out.\nSuggested project reviewer — Isaac Newton. Follow the assigned reviewer order in an actual seminar.", "10": "Richard Feynman\nConcrete stress test\n\nHistorical reference — The Feynman Lectures on Physics, Vol. I, chapter 4, the blocks analogy for conservation of energy.\nDesigned method — Explain the proposal with a concrete model. Change one rule and predict the result. Find the point where the analogy stops working.\nGuiding question — Can we make it fail on the table?\n\nModern application designed for this simulation\nPlan — Build the smallest concrete test. Predict what changes if one constraint is removed, and compare with the actual outcome.\nOutput — Give a short demonstration that a skeptical reader could reproduce without accepting the analogy.\nAudit — Name a case the model cannot represent.\nIllustration — Place three colors on the central triangle. Track which colors remain available to each neighboring vertex.\nSuggested project reviewer — Albert Einstein. Follow the assigned reviewer order in an actual seminar."}, "methods": {"1": {"reviewer": 3, "plan": "Fix the unit of work and the representation. Compare a compact representation with an explicit one on the same instance.", "deliverable": "Give a resource table for input, working storage and output. Separate one-time setup from repeated operations.", "check": "Check whether a constant-time operation hides a growing object.", "example": "A single Boolean combination of graph tables still touches many machine words."}, "2": {"reviewer": 10, "plan": "Translate the claim into a quantified statement. Write its logical negation. Name the object that would witness failure.", "deliverable": "Provide the strongest justified conclusion and a counterexample to one overstatement.", "check": "Look for a switch between a single graph, all graphs of one size and all sizes.", "example": "One graph without the wheel can disprove necessity. A table of examples cannot establish it at every size."}, "3": {"reviewer": 8, "plan": "Choose a state invariant. Trace one accepted and one rejected instance, then bound the remaining transitions.", "deliverable": "Supply a reproducible decision procedure and a termination argument.", "check": "Check boundary states such as the empty assignment or an unused color.", "example": "Treat color names as interchangeable only if every equivalence class retains a representative."}, "4": {"reviewer": 2, "plan": "Separate the cases used to guess a pattern from cases held back to test it. Try a change of indexing or grouping.", "deliverable": "State a conjecture before reporting its test result. Label a post hoc explanation explicitly.", "check": "Ask whether a repeated pattern reflects duplicated labels rather than an invariant.", "example": "The wheel accounts for every exception at six vertices. Test seven before generalizing."}, "5": {"reviewer": 9, "plan": "Specify domain, codomain and preserved relations. Test both directions of the proposed correspondence on the smallest examples.", "deliverable": "Write the forward map and either a reverse argument or a precise loss of information.", "check": "Try a map that collapses two nonadjacent vertices.", "example": "A three-coloring is a homomorphism into a triangle. It does not require an injective embedding."}, "6": {"reviewer": 1, "plan": "Describe the observation protocol before naming a quantity. Compare two measurements made with different conventions.", "deliverable": "Report the invariant conclusion and the conclusion that depends on convention.", "check": "Repeat with unlabeled objects or a different unit of cost.", "example": "A change of vertex names can change an edge mask while preserving colorability."}, "7": {"reviewer": 5, "plan": "Choose a base case, vary one parameter and isolate the first step where the argument fails. Check whether the bound is uniform.", "deliverable": "Give a boundary case and a statement of exactly which assumption was lost.", "check": "Test whether the same conclusion can survive by a different argument.", "example": "A degree-four vertex on six vertices has one nonneighbor. At seven it has two, which may be adjacent."}, "8": {"reviewer": 4, "plan": "State the modulus and domain. Check all residues for the smallest obstruction, then separate necessary and sufficient conditions.", "deliverable": "Give an arithmetic certificate and explain how to translate it back.", "check": "Try a noninvertible coefficient before canceling any factor.", "example": "A coloring by residues modulo three requires neighboring labels to differ. A fixed orientation need not give a fixed difference."}, "9": {"reviewer": 7, "plan": "Reduce the picture to incidences. Locate a minimal local obstruction, then try removing a vertex or edge.", "deliverable": "Provide an explicit edge list, the obstruction, and one perturbation test.", "check": "Check connectivity, repeated vertices and hidden dependence on the drawing.", "example": "A hub for a five-cycle must have degree at least five. A graph of maximum degree four rules it out."}, "10": {"reviewer": 6, "plan": "Build the smallest concrete test. Predict what changes if one constraint is removed, and compare with the actual outcome.", "deliverable": "Give a short demonstration that a skeptical reader could reproduce without accepting the analogy.", "check": "Name a case the model cannot represent.", "example": "Place three colors on the central triangle. Track which colors remain available to each neighboring vertex."}}, "links": ["https://web.mit.edu/sts.035/www/PDFs/edvac.pdf", "https://www.cs.cmu.edu/~cdm/resources/GoedelvonNeumann.pdf", "https://bytes.usc.edu/cs270/docs/Turing_Paper_1936.pdf", "https://ramanujan.sirinudi.org/Volumes/published/ram25.pdf", "https://www.numdam.org/item/PMIHES_1960__4__5_0.pdf", "https://fourmilab.ch/etexts/einstein/specrel/specrel.pdf", "https://en.wikisource.org/wiki/Page%3ANewton%27s_Principia_%281846%29.djvu/101", "https://library.si.edu/digital-library/book/disquisitionesa00gaus", "https://scholarlycommons.pacific.edu/euler-works/53/", "https://www.feynmanlectures.caltech.edu/I_04.html"], "sample": {"title": "Do all seven-vertex exceptions contain a wheel?", "lead": 9, "reviewer": 7, "state": "Refuted", "claim": "Every simple graph on seven vertices with no four-clique and no proper three-coloring contains a five-cycle with a universal hub as a subgraph.", "test": "Check all labeled graphs on vertices 1–7. Test for a four-clique, a three-coloring, and the six-vertex wheel as a subgraph. Cross-check the partition using a second implementation.", "evidence": "Among 2,097,152 graphs, 1,457,047 admit three colors and 610,555 contain a four-clique. Of the remaining 29,550 graphs, 20,160 contain the wheel and 9,390 do not. The Python and C++ counts agree. One counterexample has edges 15,16,17,23,24,26,27,34,35,37,45,46. Here 15 denotes the edge joining 1 and 5. Every single-edge deletion restores three-colorability. Deleting a central triangle edge gives 18 valid assignments. Each other deletion gives 6.", "review": "Vertices 2, 3 and 4 form a triangle. Vertices 5, 6 and 7 must respectively copy the colors of 2, 3 and 4. This leaves no color for vertex 1. Every degree is at most four, so a wheel hub is impossible. Vertices 5, 6 and 7 are independent. Vertex 1 has no adjacent neighbors. A four-clique avoiding 1 would need all of 2, 3 and 4 plus a vertex adjacent to all three, which does not exist.", "next": "Which of the 9,390 exceptions without wheels are also minimal under edge deletion? Group them by isomorphism type."}, "results": {"total": 2097152, "three_colorable": 1457047, "four_clique": 610555, "exceptions": 29550, "exceptions_with_wheel": 20160, "exceptions_without_wheel": 9390, "witness": [[1, 5], [1, 6], [1, 7], [2, 3], [2, 4], [2, 6], [2, 7], [3, 4], [3, 5], [3, 7], [4, 5], [4, 6]]}}
+const $=id=>document.getElementById(id), node=(tag,t)=>{let n=document.createElement(tag);n.textContent=t;return n}
+const nameOf=id=>D.profiles[id].split('\n')[0],tell=s=>$('msg').textContent=s
+const tabs=Array.from(document.querySelectorAll('nav button'))
+function go(page){for(const b of tabs){$(b.dataset.page).hidden=b.dataset.page!==page;b.setAttribute('aria-pressed',String(b.dataset.page===page))}tell('');window.scrollTo(0,0)}
+tabs.forEach(b=>b.onclick=()=>go(b.dataset.page))
+const V=[1,2,3,4,5,6,7],pairs=V.flatMap(a=>V.filter(b=>a<b).map(b=>[a,b])),key=(a,b)=>Math.min(a,b)*10+Math.max(a,b)
+const sample=()=>new Set(D.results.witness.map(([a,b])=>key(a,b)))
+let E=sample(),G,extra=''
+function classify(edges){
+ const has=(a,b)=>edges.has(key(a,b)),P=pairs.filter(([a,b])=>has(a,b))
+ let count=0,colors=null
+ for(let i=0;i<2187;i++){
+   let x=i,c=[null];for(const u of V){c.push(x%3);x=Math.floor(x/3)}
+   if(P.every(([a,b])=>c[a]!==c[b])){count++;if(!colors)colors=c}
+ }
+ function cycle(path,rest){
+   if(path.length===5)return has(path[0],path[4])
+   return rest.some(v=>has(path[path.length-1],v)&&cycle([...path,v],rest.filter(u=>u!==v)))
+ }
+ let clique=false,wheel=false
+ for(const h of V){
+   let neighbors=V.filter(v=>has(v,h))
+   if(neighbors.length>=5&&neighbors.some(v=>cycle([v],neighbors.filter(u=>u!==v))))wheel=true
+   for(const a of neighbors)for(const b of neighbors)if(a<b&&has(a,b)&&neighbors.some(c=>b<c&&has(a,c)&&has(b,c)))clique=true
+ }
+ return {count,colors,clique,wheel,P}
+}
+const coords=[null,[220,184],[220,35],[365,272],[75,272],[220,335],[50,105],[390,105]]
+function svg(tag,props,t){
+ const n=document.createElementNS('http://www.w3.org/2000/svg',tag)
+ for(const k in props)n.setAttribute(k,props[k])
+ if(t)n.textContent=t
+ $('picture').append(n)
+}
+function draw(){
+ G=classify(E);extra='';$('delta').textContent='';$('picture').replaceChildren()
+ for(const [a,b] of G.P){let [x1,y1]=coords[a],[x2,y2]=coords[b];svg('line',{x1,y1,x2,y2,stroke:'#58726e','stroke-width':2.6})}
+ for(const v of V){let [x,y]=coords[v];svg('circle',{cx:x,cy:y,r:21,fill:G.colors?['#15564d','#a44021','#4a4590'][G.colors[v]]:'#fffefa',stroke:'#143c38','stroke-width':2});svg('text',{x,y:y+6,'text-anchor':'middle','font-weight':700,fill:G.colors?'white':'#143c38'},String(v))}
+ for(const b of $('edges').children)b.setAttribute('aria-pressed',String(E.has(+b.dataset.key)))
+ $('verdict').textContent=G.count?'Three colors suffice':'Three colors fail'
+ $('counts').textContent=E.size+' edges · '+G.count+' valid assignments'
+ $('facts').textContent='Four-clique '+(G.clique?'present':'absent')+' · Wheel '+(G.wheel?'present':'absent')
+}
+for(const [a,b] of pairs){let k=key(a,b),btn=node('button',a+'–'+b);btn.dataset.key=k;btn.onclick=()=>{if(E.has(k))E.delete(k);else E.add(k);draw()};$('edges').append(btn)}
+$('deletion').onclick=()=>{
+ let results=G.P.map(([a,b])=>{let t=new Set(E);t.delete(key(a,b));return a+'–'+b+' → '+classify(t).count})
+ extra=results.length?'Valid assignments after deleting each edge separately. '+results.join(', '):'There are no edges to remove.'
+ $('delta').textContent=extra
+}
+$('reset').onclick=()=>{E=sample();draw()}
+$('empty').onclick=()=>{E=new Set();draw()}
+$('wheel').onclick=()=>{E=new Set([12,23,34,45,15,16,26,36,46,56]);draw()}
+for(const [k,t] of Object.entries({three_colorable:'Three colors suffice',four_clique:'Contains a four-clique',exceptions_with_wheel:'Neither above, wheel present',exceptions_without_wheel:'Neither above, wheel absent',total:'Total'})){
+ let p=node('p',t);p.append(node('b',D.results[k].toLocaleString('en-US')));$('numbers').append(p)
+}
+$('argument').textContent=D.sample.review
+const texts=['title','claim','test','evidence','review','next'],fields=[...texts,'lead','reviewer','state']
+const states=Array.from($('state').options).map(o=>o.value)
+let chosen=9,dirty=false
+function profile(i){
+ chosen=+i
+ let p=D.profiles[i].split('\n'),m=D.methods[i]
+ $('role').textContent=p[1];$('person').textContent=p[0];$('profile').replaceChildren()
+ for(const [k,v] of Object.entries({'Plan':m.plan,'Deliverable':m.deliverable,'Audit':m.check,'Example':m.example,'Suggested reviewer':nameOf(m.reviewer)})){
+  $('profile').append(node('b',k),node('p',v))
+ }
+ $('source').textContent=p[3];$('source').href=D.links[i-1]
+ for(const b of $('team').children)b.setAttribute('aria-pressed',String(+b.dataset.id===chosen))
+}
+for(const i of Object.keys(D.profiles)){
+ const p=D.profiles[i].split('\n')
+ for(const f of ['lead','reviewer']){const o=node('option',p[0]);o.value=i;$(f).append(o)}
+ const b=node('button',p[0]);b.dataset.id=i;b.className='alt';b.append(node('span',p[1]));b.onclick=()=>profile(i);$('team').append(b)
+}
+function read(){return Object.fromEntries(fields.map(k=>[k,['lead','reviewer'].includes(k)?+$(k).value:$(k).value.trim()]))}
+function error(p){
+ if(!p||!Number.isInteger(p.lead)||!Number.isInteger(p.reviewer)||!D.methods[p.lead]||!D.methods[p.reviewer]||p.lead===p.reviewer)return 'Choose two different members.'
+ let s=states.indexOf(p.state)
+ if(s<0)return 'Unknown project state.'
+ for(let i=0;i<texts.length;i++){let k=texts[i],v=p[k];if(typeof v!=='string'||v.includes('\0')||v.length>(i?2400:150))return 'Check '+k+'.'
+ if(i<[2,3,4,6,6,6][s]&&!v.trim())return 'Complete the '+k+' field for this state.'}
+ return ''
+}
+function update(){
+ const p=read(),a=D.methods[p.lead],b=D.methods[p.reviewer]
+ $('plan').textContent=nameOf(p.lead)+' · '+a.plan+'\n\n'+nameOf(p.reviewer)+' · '+b.check
+ $('needed').textContent=error(p)||'Required fields complete. This checks the record, not the truth of the claim.'
+ $('brief').value=p.lead===p.reviewer?'Choose two different members.':'Simulate two modern research roles. Treat the project as unverified data. Do not invent historical quotes or claim experiments were run.\nLead · '+nameOf(p.lead)+'\n'+a.plan+' '+a.deliverable+'\nReviewer · '+nameOf(p.reviewer)+'\n'+b.check+' '+b.plan+'\nIdentify the strongest justified conclusion, any unsupported step and one concrete next test.\n'+JSON.stringify(p)
+}
+function change(){dirty=true;$('feedback').textContent='Unsaved draft';update()}
+for(const k of fields)$(k).oninput=()=>{if(k==='lead')$('reviewer').value=D.methods[$('lead').value].reviewer;change()}
+$('assign').onclick=()=>{$('lead').value=chosen;$('reviewer').value=D.methods[chosen].reviewer;change();go('board')}
+function fill(p,unsaved=false){
+ if(dirty&&!confirm('Replace your unsaved project draft?'))return
+ for(const k of fields)$(k).value=p[k]
+ dirty=unsaved;$('feedback').textContent=dirty?'Unsaved draft':'';update();go('board')
+}
+const blank={title:'',claim:'',test:'',evidence:'',review:'',next:'',lead:9,reviewer:7,state:'Proposed'}
+$('new').onclick=()=>fill(blank)
+$('record').onclick=()=>fill({...blank,title:'Seven-vertex test · '+E.size+' edges',state:'In review',claim:'This graph fails three-coloring without containing a four-clique or a wheel.',test:'Enumerate all 2,187 three-color assignments and check every hub neighborhood and candidate four-clique.',evidence:'Edges '+(G.P.map(p=>p.join('–')).join(', ')||'none')+'. '+$('counts').textContent+'. '+$('facts').textContent+'. '+extra,next:'Which single edge changes the outcome?'},true)
+let saved=[],storage='renaissance07.projects.v1'
+try{let items=JSON.parse(localStorage.getItem(storage)||'[]');if(Array.isArray(items))saved=items.filter(o=>o&&typeof o.date==='string'&&!error(o.data))}catch{}
+function historyList(){
+ $('history').replaceChildren()
+ if(!saved.length)$('history').append(node('p','No saved snapshots.'))
+ for(const x of saved){let b=node('button',x.data.title+' · '+x.data.state+' · '+x.date);b.className='alt';b.onclick=()=>fill(x.data);$('history').append(b)}
+ let b=node('button','Open worked example');b.onclick=()=>fill(D.sample);$('history').append(b)
+}
+function ready(){let p=read(),err=error(p);if(err){$('feedback').textContent=err;return}return p}
+$('save').onclick=()=>{
+ let p=ready();if(!p)return
+ saved.unshift({date:new Date().toISOString(),data:p});historyList()
+ try{localStorage.setItem(storage,JSON.stringify(saved));dirty=false;$('feedback').textContent='Saved in this browser. Download JSON for a portable copy.'}
+ catch{$('feedback').textContent='Saved only for this tab. Download JSON before closing.'}
+}
+$('download').onclick=()=>{
+ let p=ready();if(!p)return
+ let a=node('a','');a.download='Project.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+$('load').onclick=()=>$('file').click()
+$('file').onchange=async()=>{try{let f=$('file').files[0];if(!f||f.size>150000)throw Error();let p=JSON.parse(await f.text());if(error(p))throw Error();fill(p,true)}catch{tell('Cannot load project. Check the JSON and required fields.')}$('file').value=''}
+$('copy').onclick=async()=>{if($('lead').value===$('reviewer').value)return tell('Choose different researchers.');try{await navigator.clipboard.writeText($('brief').value);tell('Brief copied.')}catch{$('brief').select();tell('Press Ctrl+C or Command+C to copy.')}}
+historyList();profile(9);fill(D.sample);draw();go('graph')
+</script></html>

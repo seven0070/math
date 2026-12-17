@@ -1,0 +1,11 @@
+{
+  "lead": 4,
+  "reviewer": 2,
+  "state": "Proposed",
+  "title": "When do two ways of sampling agree?",
+  "claim": "Evaluate the principal claim of the supplied text. Separate the cases used to guess a pattern from cases held back to test it. Try a change of indexing or grouping.",
+  "test": "State a conjecture before reporting its test result. Label a post hoc explanation explicitly.",
+  "evidence": "",
+  "review": "",
+  "next": "Ask whether a repeated pattern reflects duplicated labels rather than an invariant."
+}

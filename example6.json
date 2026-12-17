@@ -1,0 +1,41 @@
+{
+  "format": "renaissance6",
+  "question": "Among labeled simple graphs on six vertices, which graphs have no four-clique but cannot be colored with three colors?",
+  "members": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "openings": {
+    "1": "A simple graph on six vertices has 15 independent edge positions. A 15-bit mask therefore represents one of 32,768 labeled graphs. A full table is feasible at this fixed size.",
+    "2": "There are two separate obligations. Show that each suggested exception has the property, then rule out every other graph. A witness for the first obligation alone is insufficient.",
+    "3": "For each of the 729 assignments of three colors to six vertices, record all pairs of vertices with equal colors. A graph passes if its edge set avoids at least one such set. Duplicate forbidden sets can be discarded.",
+    "4": "The candidate is a wheel formed by a five-cycle and a hub. Its degree multiset consists of one 5 and five 3s. That signature provides a check on the enumeration.",
+    "5": "Relabeling preserves colorability and cliques. Generate every labeling of the proposed wheel and compare the resulting set of edge masks with the exception set. Equality of the two counts alone could conceal different members.",
+    "6": "Specify what counts as a different observation. Vertex names distinguish graphs here. A cyclic rotation of a written rim order merely describes the same edges.",
+    "7": "First take the five-cycle by itself. It admits three colors. Add a vertex adjacent to every corner. Its color becomes unavailable on the rim, forcing the impossible task of using only two.",
+    "8": "Mark rim vertices with residues zero and one. Each step must change the residue by one modulo two. Five steps change the residue by one, yet a closed walk must restore it.",
+    "9": "No three vertices on the rim form a triangle. Any four-clique using the hub would require such a triangle. A four-clique entirely on the rim is impossible as well.",
+    "10": "Choose the hub in six ways. Fix the least remaining label as the first rim vertex. Order the other four in 24 ways and divide by two for reversal. This gives 72 distinct wheels."
+  },
+  "reviews": {
+    "1": "The distinction matters computationally. A direct scan covers all masks, while constructing wheels proves only inclusion. Keep both checks.",
+    "2": "The assignment test is equivalent in both directions. A coloring is valid exactly when none of its equal-colored pairs is an edge. Assignments that omit a color must also be allowed.",
+    "3": "The degree signature is useful for checking output. The implementation instead compares complete edge masks, so it does not depend on the signature.",
+    "4": "If the two edge-mask sets differ, their symmetric difference supplies a counterexample. The bundled enumeration checks full equality.",
+    "5": "Reversal also preserves all rim edges. With distinct vertex labels there is no fixed rim ordering under reversal once the first vertex is anchored.",
+    "6": "The added vertex must touch all five corners. If a spoke is removed, its missing endpoint can share the hub color while the four remaining rim vertices alternate.",
+    "7": "The parity argument applies after reserving the hub color. It would be invalid to impose two residues on a three-color assignment without this step.",
+    "8": "The rim has no triangles because the two rim neighbors of each rim vertex are nonadjacent. This supplies the missing local check.",
+    "9": "No wheel can be counted under two different hubs. Its hub is the unique vertex of degree five.",
+    "10": "A small sanity check is to list the three-vertex masks. There are three possible edges and eight graphs, confirming the counting convention on a smaller board."
+  },
+  "summary": "The fixed six-vertex enumeration found 27,554 graphs admitting three colors and 5,142 containing a four-clique. These groups are disjoint. The remaining 72 masks exactly matched the labeled five-cycles with a universal hub. This finite result does not resolve P versus NP.\n\nA direct proof. Take a graph on six vertices with no four-clique. Every neighborhood is triangle-free, since a triangle together with its central vertex would form a four-clique.\n\nIf a vertex has five neighbors, three colors suffice exactly when its neighbors can be two-colored. A triangle-free graph on five vertices fails this test only if it contains a five-cycle, since failure requires an odd cycle. Any chord would create a triangle. This gives precisely the wheel.\n\nIf a vertex has four neighbors, those four induce a triangle-free graph and hence admit two colors. Give the vertex and its unique nonneighbor the third color.\n\nOtherwise every degree is at most three. If a triangle exists, each of its vertices has at most one edge leaving it. Color the triangle with three colors. No outside vertex can touch all three triangle vertices. If one touches two, assign its sole remaining color. Of the other two outside vertices, one has at most one forbidden color from the triangle and the other has none. Give them distinct remaining colors in that order. Otherwise each outside vertex has at most one forbidden color. Those forbidden colors are distinct because each triangle vertex has at most one edge leaving it. Extend the forbidden colors to a permutation of all three colors and cyclically shift it to obtain three distinct allowed colors.\n\nIf there is no triangle and there is a degree-three vertex, its neighbors form an independent set. Give them one color. The remaining three vertices include that vertex and its two nonneighbors, so at most one edge remains. Two colors suffice. If all degrees are at most two, greedy coloring uses at most three colors.\n\nNext test. Which step first fails for seven vertices?"
+}

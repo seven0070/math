@@ -1,0 +1,182 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'"><title>Renaissance 12 · Performance lab</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:32px 5% 40px;background:#f7f5ee;color:#173d39;font:16px/1.5 system-ui}header,nav,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{border-bottom:2px solid #1a4a43;justify-content:space-between;padding-bottom:14px}header b,small{font:700 12px/1.5 system-ui;letter-spacing:1.8px;color:#924421}h1,h2,h3{font:normal clamp(36px,5vw,60px)/1.09 Georgia;margin:24px 0 12px}h2{font-size:31px}h3{font-size:23px}p{max-width:860px;white-space:pre-wrap;overflow-wrap:anywhere}button,input,textarea,select{color:inherit;background:#fffefa;font:inherit;border:1px solid #b1c2bc;padding:10px 12px;border-radius:7px;max-width:100%}button{font-size:15px;font-weight:600;cursor:pointer}button.primary,button[aria-pressed=true]{background:#154e46;color:white}button:hover,button:focus-visible{outline:2px solid #b25736}button:disabled{opacity:.55;cursor:default}input,textarea,select{width:100%;margin:5px 0 12px}textarea{display:block}label{display:block;font-weight:600}label input,label textarea,label select{font-weight:400}article{background:#173f39;color:white;padding:22px;border-radius:12px;margin:0 0 20px}article small{color:#ffcfaa}article p{font:normal 25px/1.4 Georgia;margin:10px 0}main{display:grid;grid-template-columns:31% 65%;gap:4%;margin-top:26px}section,aside,div{min-width:0}.box{background:#e7ede6;padding:14px 18px;border-radius:8px;margin:12px 0}.box p{margin:7px 0}.muted,footer{font-size:14px;color:#46605d}.status{font-weight:600;color:#974123}details{margin:14px 0;border-top:1px solid #bdcec3;padding:14px 0}summary{font-weight:600;cursor:pointer}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metrics div{background:#e4ebe4;border-radius:9px;padding:16px}.metrics b{font:32px Georgia;display:block}table{border-collapse:collapse;width:100%;text-align:left;font-variant-numeric:tabular-nums}td,th{padding:11px 9px;border-bottom:1px solid #c0d0c7;overflow-wrap:anywhere}th{background:#e4ebe4}.scroll{overflow:auto}footer{margin-top:28px;border-top:1px solid #b9cfc4;padding-top:16px}.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:10px 0}.grid button{padding:8px 0}.grid .done{border-color:#31826e;background:#d3e8db;color:#134a3b}.grid .miss{background:#f4dece;color:#853b22}#solution{border-left:3px solid #9c4929;padding:12px 16px;background:#ede9dd;margin-top:18px}#solution h3{margin:0}#help{font-size:14px}#manual{margin:10px 0}#modelBox{margin-bottom:20px}
+@media(max-width:760px){body{padding:18px 4%}main{display:block}article{margin-top:20px}article p{font-size:22px}nav button{font-size:14px;padding:8px}td,th{padding:7px 6px;font-size:14px}.metrics div{padding:10px;font-size:13px}.metrics b{font-size:23px}h2{font-size:26px}}
+</style>
+<header><b>RENAISSANCE &nbsp; / &nbsp; 12</b><nav><button id=practice>Practice</button><button id=paired>Compare prompts</button><button id=history>Progress</button></nav></header>
+<h1>Performance lab</h1><p id=intro></p>
+<main id=work>
+<aside>
+<label>Topic<select id=topic></select></label>
+<small>QUESTION FORM</small><div id=grid class=grid></div><p class=muted id=completion></p>
+<label>Simulated researcher<select id=member></select></label>
+<div id=method class=box><small id=role></small><p id=hint></p></div>
+<p class=muted id=explain></p>
+</aside>
+<section>
+<article><small id=tag></small><p id=question></p></article>
+<div id=solo><label>Your integer answer<input id=answer inputmode=numeric autocomplete=off></label>
+<div class=row><button id=check class=primary>Check answer</button><button id=next>Next question</button><button id=weak>Retry missed topic</button></div></div>
+<div id=duo hidden>
+<label>Model or chat label<input maxlength=90 id=modelName placeholder="Enter a name for your records"></label>
+<p>Use two fresh chats with the same model. Paste each prompt separately. Paste the complete replies below as JSON. Neither prompt contains the answer key.</p>
+<div id=prompts></div>
+<button class=primary id=both>Score this pair</button>
+</div>
+<p id=notice role=status class=status></p><div id=solution hidden></div>
+</section></main>
+<section id=report hidden>
+<div id=modelBox><label>Data source<select id=source><option value=practice>My practice</option><option value=manual>Manually entered pairs</option><option value=endpoint>Configured endpoint runs</option><option value=fixture>Synthetic tests only</option></select></label></div>
+<div id=filters class=row></div><div id=stats class=metrics></div><p id=caption></p><div id=trend></div>
+<div id=results></div>
+<button id=download>Download local history</button>
+</section>
+<footer>Offline workspace. Your practice and pasted replies stay in this browser when local storage is available. Download history before closing. Scores assess the integer response, not the reasoning or the accuracy of the historical simulation.</footer>
+<script>
+const D=PERFORMANCE_DATA,$=k=>document.getElementById(k),el=(tag,s)=>{const t=document.createElement(tag);t.textContent=s;return t}
+const nameOf=i=>D.profiles[i].split('\n')[0],options=(id,map)=>{for(let [key,v] of map){let o=el('option',v);o.value=key;$(id).append(o)}}
+let local=[],mode='practice',form=1,order=[],drafts={},saved=true
+try{const a=JSON.parse(localStorage.getItem('r12.records')||'[]');if(Array.isArray(a))local=a.filter(r=>r&&['manual','practice'].includes(r.kind)&&Number.isInteger(r.topic)&&r.topic>=1&&r.topic<=10&&Number.isInteger(r.form)&&r.form>=1&&r.form<=12)}catch{}
+const current=()=>D.deck[(+$('topic').value-1)*12+form-1]
+const who=()=>+$('member').value
+const taskId=()=>[who(),$('topic').value,form].join('-')
+function store(record){local.push({...record,at:new Date().toISOString()});try{localStorage.setItem('r12.records',JSON.stringify(local))}catch{saved=false}}
+function notice(s){$('notice').textContent=s+(saved?'':' Download history before closing. Browser storage unavailable.')}
+function topicGrid(){
+ let done=0
+ $('grid').replaceChildren()
+ for(let f=1;f<=12;f++){
+  const b=el('button',f);b.setAttribute('aria-pressed',String(f===form));b.onclick=()=>{form=f;render()}
+  const hits=local.filter(r=>r.topic===+$('topic').value&&r.form===f&&(mode==='practice'?r.kind==='practice':r.kind==='manual'&&r.member===who()))
+  if(hits.length){done++;b.className=hits.at(-1).correct===false?'miss':'done'}
+  $('grid').append(b)
+ }
+ $('completion').textContent=done+' / 12 forms attempted on this topic.'
+}
+function render(){
+ notice('');$('solution').hidden=true;$('answer').value=''
+ const task=current(),profile=D.profiles[who()]
+ $('role').textContent=profile.split('\n')[1]
+ $('hint').textContent=profile.split('\n').find(x=>x.startsWith('Plan —')).slice(7)
+ $('tag').textContent=task.name.toUpperCase()+' · '+task.form+' OF 12'
+ $('question').textContent=task.question
+ $('both').disabled=false
+ $('prompts').replaceChildren()
+ topicGrid()
+ if(mode!=='paired')return
+ const key=taskId()
+ if(!drafts[key])drafts[key]={order:Math.random()<0.5?['profile','baseline']:['baseline','profile'],profile:'',baseline:''}
+ const d=drafts[key];order=d.order
+ for(let j=0;j<2;j++){
+  const arm=order[j],label='AB'[j],details=el('details',''),prompt=el('textarea','')
+  prompt.readOnly=true;prompt.rows=5;prompt.value=(arm==='profile'?profile+'\n':'')+D.rule+'\n'+task.question
+  prompt.setAttribute('aria-label','Prompt '+label)
+  details.append(el('summary','Show prompt '+label),prompt)
+  const copy=el('button','Copy prompt '+label)
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(prompt.value);notice('Prompt '+label+' copied.')}catch{details.open=true;prompt.select();notice('Use Ctrl+C or Command+C.')}}
+  const reply=el('textarea','');reply.rows=3;reply.placeholder='Reply '+label+' · {"answer": …, "explanation": "…"}'
+  reply.setAttribute('aria-label','Reply '+label);reply.id='reply'+j;reply.value=d[arm];reply.oninput=()=>{d[arm]=reply.value}
+  $('prompts').append(copy,details,reply)
+ }
+}
+function tab(id){
+ mode=id
+ for(const k of ['practice','paired','history'])$(k).setAttribute('aria-pressed',String(k===id))
+ $('work').hidden=id==='history';$('report').hidden=id!=='history'
+ $('duo').hidden=id!=='paired';$('solo').hidden=id!=='practice'
+ $('intro').textContent={practice:'Try 120 mathematics exercises. Choose a researcher for a reasoning hint. Your answers count only toward your own practice.',paired:'Test one question twice, with and without a profile. The order changes between pairs. A visible prompt can reveal the role.',history:'Inspect one source at a time. A model result requires a completed pair. Synthetic tests and your own answers are kept separate.'}[id]
+ $('explain').textContent=id==='practice'?'Green marks a correct latest attempt. Peach marks a miss. Changing the researcher changes the hint, not the question.':'The researcher affects one prompt only. The other is a baseline with the same answer format.'
+ if(id==='history')report();else render()
+}
+function show(title){
+ const q=current();$('solution').replaceChildren(el('h3',title),el('p','Answer · '+q.answer),el('p',q.reason));$('solution').hidden=false;topicGrid()
+}
+function step(){if(form===12){form=1;$('topic').value=+$('topic').value%10+1}else form++;render()}
+$('check').onclick=()=>{
+ let s=$('answer').value.trim();if(!/^-?\d+$/.test(s)||!Number.isSafeInteger(Number(s)))return notice('Enter a whole number.')
+ let q=current(),correct=Number(s)===q.answer
+ store({kind:'practice',topic:q.topic,form:q.form,member:who(),answer:Number(s),correct})
+ notice('');show(correct?'Correct':'Check the calculation')
+}
+$('answer').onkeydown=e=>{if(e.key==='Enter')$('check').click()}
+$('next').onclick=step
+$('weak').onclick=()=>{
+ const latest=new Map()
+ for(const x of local.filter(r=>r.kind==='practice'))latest.set(x.topic+'-'+x.form,x)
+ const miss=[...latest.values()].filter(x=>!x.correct).at(-1)
+ if(!miss)return notice('No unresolved misses in practice.')
+ $('topic').value=miss.topic
+ const fresh=Array.from({length:12},(_,i)=>i+1).find(f=>!latest.has(miss.topic+'-'+f))
+ form=fresh||miss.form;render();notice(fresh?'New example from a missed topic.':'Try the missed question again.')
+}
+$('both').onclick=()=>{
+ let model=$('modelName').value.trim();if(!model)return notice('Label the model first.')
+ let q=current(),responses={}
+ for(let j=0;j<2;j++){
+  let s=$('reply'+j).value.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'')
+  let x;try{x=JSON.parse(s)}catch{}
+  if(!x||!Number.isSafeInteger(x.answer)||typeof x.explanation!=='string'||!x.explanation.trim())return notice('Reply '+('AB'[j])+' needs a JSON integer answer and an explanation.')
+  responses[order[j]]={mark:x.answer===q.answer?'correct':'wrong',text:s}
+ }
+ store({kind:'manual',member:who(),topic:q.topic,form:q.form,model,responses})
+ $('both').disabled=true;delete drafts[taskId()];notice('Recorded as manually entered.');show(order.map((a,i)=>'AB'[i]+' · '+a+' '+responses[a].mark).join(' / '))
+}
+function table(headers,rows){
+ let wrap=el('div',''),t=el('table','');wrap.className='scroll'
+ for(const [i,line] of [headers,...rows].entries()){let tr=el('tr','');line.forEach(v=>tr.append(el(i?'td':'th',v)));t.append(tr)}
+ wrap.append(t);return wrap
+}
+function stats(arr){$('stats').replaceChildren();for(let [k,v] of arr){let box=el('div','');box.append(el('b',v),k);$('stats').append(box)}}
+function report(){
+ const kind=$('source').value
+ $('filters').replaceChildren();$('trend').replaceChildren();$('results').replaceChildren()
+ $('download').disabled=!local.length
+ if(kind==='practice'){
+  const a=local.filter(x=>x.kind==='practice'),unique=new Map()
+  a.forEach(x=>unique.set(x.topic+'-'+x.form,x))
+  stats([['Attempts',a.length],['Different questions',unique.size],['Correct on latest attempt',[...unique.values()].filter(x=>x.correct).length]])
+  $('caption').textContent='Personal answers only. Repeated attempts replace the latest score for that question.'
+  $('results').append(table(['Topic','Tried','Correct','Unresolved'],D.deck.filter(x=>x.form===1).map(q=>{let group=[...unique.values()].filter(x=>x.topic===q.topic);let n=group.filter(x=>x.correct).length;return [q.name,group.length,n,group.length-n]})))
+  return
+ }
+ let rows=[],unfinished=0
+ if(kind==='manual')rows=local.filter(r=>r.kind==='manual').map(r=>({...r,when:r.at,task:D.deck[(r.topic-1)*12+r.form-1]})).reverse()
+ else for(const run of D.runs.filter(r=>r.kind===kind)){
+  unfinished+=run.planned-run.finished
+  for(const t of run.items)if(t.responses.baseline&&t.responses.profile)rows.push({...t,when:'#'+run.id+' · '+run.when})
+ }
+ const filter=el('select','');filter.id='group';filter.setAttribute('aria-label','Member and model')
+ const group=x=>nameOf(x.member)+' · '+x.model+(x.route?' · route '+x.route+' · profile '+x.profile_hash:'')
+ $('filters').append(filter)
+ const groups=[...new Set(rows.map(group))]
+ options('group',groups.map((s,i)=>[i,s]))
+ if(!groups.length)filter.hidden=true
+ function fill(){
+  $('results').replaceChildren();$('trend').replaceChildren()
+  const a=rows.filter(x=>group(x)===groups[+filter.value])
+  const points=(r,k)=>Number(r.responses[k].mark==='correct')
+  const score=k=>a.reduce((n,r)=>n+points(r,k),0)
+  stats([['Completed pairs',a.length],['Profile correct',score('profile')],['Baseline correct',score('baseline')]])
+  $('caption').textContent=(kind==='fixture'?'Synthetic replies only. These are pipeline checks. ':kind==='manual'?'User-entered replies, not authenticated. ':'Calls to configured endpoints. Provider identity is not independently verified. ')+(a.length?'Invalid replies count as misses.':'No completed pairs here yet.')+(unfinished?' Incomplete pairs across this source: '+unfinished+'.':'')
+  if(!a.length)return
+  const list=a.map(r=>[r.when,r.task.name+' · '+r.task.form,r.responses.profile.mark,r.responses.baseline.mark])
+  if(kind==='endpoint'){
+    const newest=a[0].when,latest=a.filter(x=>x.when===newest),other=a.filter(x=>x.when!==newest)
+    const matches=latest.map(t=>[t,other.find(x=>x.signature===t.signature)]).filter(p=>p[1])
+    const gain=k=>matches.reduce((n,[t,o])=>n+points(t,k)-points(o,k),0)
+    $('trend').append(el('p',matches.length?'Latest run compared with the most recent prior attempt on each identical item. Matched pairs · '+matches.length+'. Change in number correct · profile '+gain('profile')+', baseline '+gain('baseline')+'.':'No prior matching run. Repeat the same form and configuration to compare scores over time.'))
+  }
+  $('results').append(table(['Run','Question','Profile','Baseline'],list))
+  for(const r of a){let d=el('details','');d.append(el('summary',r.when+' · '+r.task.name+' '+r.task.form),el('p',r.task.question),el('p','Answer · '+r.task.answer+'\n'+r.task.reason))
+   for(const k of ['profile','baseline'])d.append(el('b',k),el('p',r.responses[k].text));$('results').append(d)}
+ }
+ filter.onchange=fill;fill()
+}
+$('download').onclick=()=>{const a=el('a','');a.href=URL.createObjectURL(new Blob([JSON.stringify(local,null,2)],{type:'application/json'}));a.download='MyAttempts.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$('source').onchange=report
+options('topic',D.deck.filter(x=>x.form===1).map(x=>[x.topic,x.name]))
+options('member',Object.keys(D.profiles).map(i=>[i,nameOf(i)]))
+$('topic').onchange=()=>{form=1;render()};$('member').onchange=render
+for(const k of ['practice','paired','history'])$(k).onclick=()=>{if(k==='history'&&mode==='paired')$('source').value='manual';tab(k)}
+tab('practice')
+</script></html>

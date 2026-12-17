@@ -1,0 +1,93 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Research observatory · Renaissance 20</title>
+<!-- FONT_LICENSE -->
+<style>
+@font-face{font-family:Chalk;src:url(data:font/ttf;base64,FONT_BYTES)}
+*{box-sizing:border-box}body{background:#f5f3eb;color:#1a3732;margin:0;font:15px/1.5 system-ui}main{margin:auto;max-width:1240px;padding:22px 4%}
+header,nav,.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px}header{border-bottom:1px solid #a3b4a9;padding-bottom:14px}
+small{font:bold 11px monospace;text-transform:uppercase;letter-spacing:1.4px;color:#91582b}
+h1,h2{font:normal clamp(28px,4vw,46px) Georgia;margin:20px 0 8px}h2{font-size:26px}p{margin:8px 0 14px}
+button,select,a{border:1px solid #b7c3b8;padding:9px 12px;font:600 14px system-ui;color:inherit;background:#fffdf7;border-radius:7px;cursor:pointer;text-decoration:none}
+button:hover,a:hover{border-color:#276a58}button.on,.primary{background:#155245;color:white}
+#stats,#roster{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:16px 0}
+#stats div{border-left:3px solid #a56135;padding-left:12px}strong{display:block;font:30px Georgia}#roster{grid-template-columns:repeat(5,1fr)}
+#roster button{text-align:left;font-weight:500}button span{display:block;font:12px monospace;margin-top:6px;opacity:.85}
+.board{background:radial-gradient(ellipse at 38% 62%,#31594f,#193f37);color:#fcf9ed;border:8px solid #a77950;border-bottom-width:13px;border-radius:5px;display:grid;grid-template-columns:33% 1fr;align-items:center;gap:20px;padding:3%;box-shadow:inset 0 0 26px #112a27}
+svg{width:100%;max-height:280px}.board small{color:#ffda92}.board p{font:clamp(23px,2.6vw,32px)/1.16 Chalk,cursive;overflow-wrap:anywhere}.gold{color:#ffdf96}
+section{background:#fffdf8;border:1px solid #dddfd5;border-radius:9px;padding:16px;margin-top:16px;overflow-wrap:anywhere}
+#history{display:flex;gap:5px;flex-wrap:wrap}#history button{padding:6px;font:13px monospace;width:40px}
+.hit{background:#d2e9dd}.miss{background:#ffe3ca}#history .here{border:2px solid #173a32}summary{cursor:pointer;font-weight:bold}
+footer{margin:20px 0;color:#466059;font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:780px){#stats,#roster{grid-template-columns:repeat(2,1fr)}.board{grid-template-columns:1fr;gap:6px;padding:15px}svg{height:150px}button,select{font-size:13px;padding:8px}strong{font-size:23px}}
+</style>
+<main><header><small>Renaissance &nbsp; / &nbsp; 20</small><nav id=controls><button id=pop>Separate terminal ↗</button></nav></header>
+<h1>Research observatory</h1><small id=mode></small>
+<p>How many ways can six vertices be painted with three named colors if adjacent vertices must differ? Unused colors are allowed.</p>
+<div id=empty></div>
+<div id=content><div id=stats></div>
+<div class=bar><h2 id=who></h2><nav><select aria-label="Round" id=round></select><button id=play>Replay</button><button id=step class=primary>Next line</button></nav></div>
+<div class=board><svg viewBox="0 0 320 310" id=graph aria-label="Six vertex graph" role=img></svg><div><small id=title></small><div id=lines></div></div></div>
+<div id=roster></div>
+<section><small>Review written by this terminal</small><p id=peer></p><details><summary>Check the finite calculation</summary><p id=proof></p><p id=edges></p></details></section>
+<section><small>Individual memory · select a round</small><p>Green means an exact forecast. Peach marks a miss. The outlined round is on the board.</p><div id=history></div></section>
+<footer id=limitations></footer></div></main>
+<script>
+const D=ROOM_DATA,$=x=>document.getElementById(x),R=D.rounds
+let i=0,k=0,n=4,timer=null
+const fmt=x=>x??'invalid',make=(tag,text)=>{const v=document.createElement(tag);v.textContent=text;return v}
+function graph(edges){
+ const svg=$('graph');svg.replaceChildren()
+ function draw(tag,attrs,text=''){let v=document.createElementNS(svg.namespaceURI,tag);for(let [a,b] of Object.entries(attrs))v.setAttribute(a,b);v.textContent=text;svg.append(v)}
+ const pts=Array.from({length:6},(_,j)=>[160+122*Math.sin(j*Math.PI/3),155-122*Math.cos(j*Math.PI/3)])
+ for(let [a,b] of edges)draw('line',{x1:pts[a][0],y1:pts[a][1],x2:pts[b][0],y2:pts[b][1],stroke:'#dedfcd','stroke-width':3})
+ pts.forEach(([x,y],j)=>{draw('circle',{cx:x,cy:y,r:20,fill:'#24463e',stroke:'#ffda92','stroke-width':3});draw('text',{x,y:y+8,fill:'#fff','text-anchor':'middle','font-size':24},j)})
+}
+function go(j,l){location.hash=(j+1)+'-'+R[l].r}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Replay'}
+function show(){
+ const r=R[k],c=r.cards[i],a=c.audit,[x,y,z]=c.parts,other=r.cards[a.peer-1]
+ $('round').value=k;$('who').textContent=D.names[i];$('title').textContent='Terminal '+String(i+1).padStart(2,'0')+' · Graph '+r.mask+' · Round '+r.r
+ const messages=[c.forecast.work,'Forecast → '+fmt(c.prediction),'Review by '+D.names[c.reviewer-1]+' → '+fmt(c.review),'Checked count = 3 × '+x+' + 6 × '+y+' + 6 × '+z+' = '+c.exact]
+ $('lines').replaceChildren(...messages.slice(0,n).map((s,j)=>{let p=make('p',s);if(j===3)p.className='gold';return p}))
+ $('step').disabled=n===4;graph(r.edges)
+ $('peer').textContent=D.names[a.peer-1]+' forecast '+fmt(other.prediction)+'. '+a.verdict.toUpperCase()+' · '+a.work+' Review count '+fmt(a.count)+'. Checked answer '+other.exact+'.'
+ $('proof').textContent='Splitting the vertices into one, two or three nonempty independent groups gives '+c.parts.join(', ')+' partitions respectively. Assigning distinct named colors to the groups gives 3, 6 or 6 choices. The resulting total agrees with a second check of all 729 assignments. This verifies the number for this graph only.'
+ $('edges').textContent='Edges · '+(r.edges.map(e=>e.join('–')).join(', ')||'none')
+ $('roster').replaceChildren()
+ D.names.forEach((name,j)=>{let b=make('button',name),t=r.cards[j];b.className=j===i?'on':'';b.append(make('span','Forecast '+fmt(t.prediction)+' · '+(t.exact===t.prediction?'exact':'miss')));b.onclick=()=>go(j,k);$('roster').append(b)})
+ $('history').replaceChildren()
+ R.forEach((v,l)=>{let b=make('button',v.r),t=v.cards[i];b.className=(t.exact===t.prediction?'hit':'miss')+(l===k?' here':'');b.title='Forecast '+fmt(t.prediction)+' · exact '+t.exact;b.onclick=()=>go(i,l);$('history').append(b)})
+}
+function route(){stop();let [id,r]=location.hash.slice(1).split('-').map(Number);i=Number.isInteger(id)&&id>0&&id<=10?id-1:0;k=Math.max(0,R.findIndex(t=>t.r===r));n=4;show();document.title=D.names[i]+' · Research terminal'}
+$('mode').textContent=(D.mode==='local'?'Local nearest-neighbor models · deterministic reviews':'Configured endpoints · model identities unverified')+' · Historical simulations'
+$('empty').textContent=(R.length?'':'No completed rounds yet. ')+(D.pending?'Pending round · '+D.pending+' of 30 steps saved.':'')
+if(location.protocol.startsWith('http')){
+ for(let [name,url] of [['Chalk room','/boards'],['Local','/local20'],['Endpoints','/endpoint20']]){let a=make('a',name);a.href=url;$('controls').prepend(a)}
+ if(R.length){
+  let transfer=make('button','Continue in chalk room');$('controls').prepend(transfer)
+  transfer.onclick=()=>{
+   let r=R[k],c=r.cards[i],parts=c.parts
+   let data={id:i,question:'Round '+r.r+' · Three named colors on vertices 0–5. Edges '+(r.edges.map(e=>e.join('–')).join(', ')||'none'),lines:['Forecast '+fmt(c.prediction),'Review '+fmt(c.review),'Independent partitions = '+parts.join(', '),'Checked count = 3 × '+parts[0]+' + 6 × '+parts[1]+' + 6 × '+parts[2]+' = '+c.exact]}
+   try{sessionStorage.setItem('checked20',JSON.stringify(data));location.href='/boards#'+(i+1)}catch{$('empty').textContent='Allow session storage to transfer this calculation.'}
+  }
+ }
+ if(D.mode==='local'){
+ let run=make('button','Run local round');$('controls').prepend(run)
+ run.onclick=async()=>{run.disabled=true;try{let x=await fetch('/run20',{method:'POST',headers:{'X-Board-Token':D.token}});if(!x.ok)throw Error();location.replace('/local20?latest='+Date.now())}catch{$('empty').textContent='Run stopped. Check STOP20 and the journal.';run.disabled=false}}
+ }
+}
+if(!R.length){$('content').hidden=$('pop').hidden=true}
+else{
+ R.forEach((r,j)=>{$('round').add(new Option('Round '+r.r,j));r.mask=r.cards[0].mask})
+ let cards=R.flatMap(r=>r.cards),hits=cards.filter(c=>c.prediction===c.exact).length,zero=cards.filter(c=>c.exact===0).length
+ for(let [label,value] of [['Graphs checked',R.length],['Exact forecasts',hits+' / '+cards.length],['Always zero',zero+' / '+cards.length],['Correct reviews',cards.filter(c=>c.review===c.exact).length+' / '+cards.length]]){
+ let d=make('div',label);d.prepend(make('strong',value));$('stats').append(d)}
+ $('limitations').textContent=(D.mode==='local'?'Each model fits 72 of 96 training shapes and takes the median of three neighbors. The most common training count is zero. All reviewers use the same exhaustive algorithm. Role names label terminals. ':'Reviews see the submitted forecast. Invalid responses score as misses. ')+'Showing up to 60 completed rounds. Shapes repeat after 60. Repeated trials are not fresh evidence. Numerical agreement does not verify a written argument or resolve P versus NP.'
+ $('round').onchange=()=>go(i,+$('round').value)
+ $('step').onclick=()=>{stop();n=Math.min(4,n+1);show()}
+ $('play').onclick=()=>{if(timer)return stop();n=1;show();$('play').textContent='Pause';timer=setInterval(()=>{n++;show();if(n===4)stop()},1700)}
+ $('pop').onclick=()=>window.open(location.href.split('#')[0]+'#'+(i+1)+'-'+R[k].r,'_blank','popup,width=1000,height=940,noopener')
+ window.onhashchange=route;route()
+}
+</script></html>

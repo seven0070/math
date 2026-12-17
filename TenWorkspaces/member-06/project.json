@@ -1,0 +1,11 @@
+{
+  "lead": 6,
+  "reviewer": 1,
+  "state": "Proposed",
+  "title": "When do two ways of sampling agree?",
+  "claim": "Evaluate the principal claim of the supplied text. Describe the observation protocol before naming a quantity. Compare two measurements made with different conventions.",
+  "test": "Report the invariant conclusion and the conclusion that depends on convention.",
+  "evidence": "",
+  "review": "",
+  "next": "Repeat with unlabeled objects or a different unit of cost."
+}

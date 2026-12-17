@@ -1,0 +1,11 @@
+{
+  "title": "Do all seven-vertex exceptions contain a wheel?",
+  "lead": 9,
+  "reviewer": 7,
+  "state": "Refuted",
+  "claim": "Every simple graph on seven vertices with no four-clique and no proper three-coloring contains a five-cycle with a universal hub as a subgraph.",
+  "test": "Check all labeled graphs on vertices 1–7. Test for a four-clique, a three-coloring, and the six-vertex wheel as a subgraph. Cross-check the partition using a second implementation.",
+  "evidence": "Among 2,097,152 graphs, 1,457,047 admit three colors and 610,555 contain a four-clique. Of the remaining 29,550 graphs, 20,160 contain the wheel and 9,390 do not. The Python and C++ counts agree. One counterexample has edges 15,16,17,23,24,26,27,34,35,37,45,46. Here 15 denotes the edge joining 1 and 5. Every single-edge deletion restores three-colorability. Deleting a central triangle edge gives 18 valid assignments. Each other deletion gives 6.",
+  "review": "Vertices 2, 3 and 4 form a triangle. Vertices 5, 6 and 7 must respectively copy the colors of 2, 3 and 4. This leaves no color for vertex 1. Every degree is at most four, so a wheel hub is impossible. Vertices 5, 6 and 7 are independent. Vertex 1 has no adjacent neighbors. A four-clique avoiding 1 would need all of 2, 3 and 4 plus a vertex adjacent to all three, which does not exist.",
+  "next": "Which of the 9,390 exceptions without wheels are also minimal under edge deletion? Group them by isomorphism type."
+}

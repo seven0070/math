@@ -1,0 +1,23 @@
+[
+  {
+    "name": "compare",
+    "description": "Compare multiple sources on a topic and produce a source-grounded matrix of agreements, disagreements, and confidence.",
+    "args": "<topic>",
+    "section": "Research Workflows",
+    "topLevelCli": true
+  },
+  {
+    "name": "lit",
+    "description": "Run a literature review on a topic, lab, PI, or author using paper search and primary-source synthesis.",
+    "args": "<topic-or-lab-or-author>",
+    "section": "Research Workflows",
+    "topLevelCli": true
+  },
+  {
+    "name": "review",
+    "description": "Run an internal research critique with likely objections, severity, and a concrete revision plan.",
+    "args": "<artifact>",
+    "section": "Research Workflows",
+    "topLevelCli": true
+  }
+]

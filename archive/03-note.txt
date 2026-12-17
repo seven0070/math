@@ -1,0 +1,3 @@
+Alan Turing • Historical reference — On Computable Numbers, with an Application to the Entscheidungsproblem (1936), sections 1–2, machine configurations.
+Editorial paraphrase and modern application. A machine configuration records internal state and tape information. Trace a single transition on a concrete input before claiming a procedure is effective. Computability alone leaves efficiency undetermined.
+Reference link • https://bytes.usc.edu/cs270/docs/Turing_Paper_1936.pdf

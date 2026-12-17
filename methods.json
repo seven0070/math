@@ -1,0 +1,72 @@
+{
+  "1": {
+    "reviewer": 3,
+    "plan": "Fix the unit of work and the representation. Compare a compact representation with an explicit one on the same instance.",
+    "deliverable": "Give a resource table for input, working storage and output. Separate one-time setup from repeated operations.",
+    "check": "Check whether a constant-time operation hides a growing object.",
+    "example": "A single Boolean combination of graph tables still touches many machine words."
+  },
+  "2": {
+    "reviewer": 10,
+    "plan": "Translate the claim into a quantified statement. Write its logical negation. Name the object that would witness failure.",
+    "deliverable": "Provide the strongest justified conclusion and a counterexample to one overstatement.",
+    "check": "Look for a switch between a single graph, all graphs of one size and all sizes.",
+    "example": "One graph without the wheel can disprove necessity. A table of examples cannot establish it at every size."
+  },
+  "3": {
+    "reviewer": 8,
+    "plan": "Choose a state invariant. Trace one accepted and one rejected instance, then bound the remaining transitions.",
+    "deliverable": "Supply a reproducible decision procedure and a termination argument.",
+    "check": "Check boundary states such as the empty assignment or an unused color.",
+    "example": "Treat color names as interchangeable only if every equivalence class retains a representative."
+  },
+  "4": {
+    "reviewer": 2,
+    "plan": "Separate the cases used to guess a pattern from cases held back to test it. Try a change of indexing or grouping.",
+    "deliverable": "State a conjecture before reporting its test result. Label a post hoc explanation explicitly.",
+    "check": "Ask whether a repeated pattern reflects duplicated labels rather than an invariant.",
+    "example": "The wheel accounts for every exception at six vertices. Test seven before generalizing."
+  },
+  "5": {
+    "reviewer": 9,
+    "plan": "Specify domain, codomain and preserved relations. Test both directions of the proposed correspondence on the smallest examples.",
+    "deliverable": "Write the forward map and either a reverse argument or a precise loss of information.",
+    "check": "Try a map that collapses two nonadjacent vertices.",
+    "example": "A three-coloring is a homomorphism into a triangle. It does not require an injective embedding."
+  },
+  "6": {
+    "reviewer": 1,
+    "plan": "Describe the observation protocol before naming a quantity. Compare two measurements made with different conventions.",
+    "deliverable": "Report the invariant conclusion and the conclusion that depends on convention.",
+    "check": "Repeat with unlabeled objects or a different unit of cost.",
+    "example": "A change of vertex names can change an edge mask while preserving colorability."
+  },
+  "7": {
+    "reviewer": 5,
+    "plan": "Choose a base case, vary one parameter and isolate the first step where the argument fails. Check whether the bound is uniform.",
+    "deliverable": "Give a boundary case and a statement of exactly which assumption was lost.",
+    "check": "Test whether the same conclusion can survive by a different argument.",
+    "example": "A degree-four vertex on six vertices has one nonneighbor. At seven it has two, which may be adjacent."
+  },
+  "8": {
+    "reviewer": 4,
+    "plan": "State the modulus and domain. Check all residues for the smallest obstruction, then separate necessary and sufficient conditions.",
+    "deliverable": "Give an arithmetic certificate and explain how to translate it back.",
+    "check": "Try a noninvertible coefficient before canceling any factor.",
+    "example": "A coloring by residues modulo three requires neighboring labels to differ. A fixed orientation need not give a fixed difference."
+  },
+  "9": {
+    "reviewer": 7,
+    "plan": "Reduce the picture to incidences. Locate a minimal local obstruction, then try removing a vertex or edge.",
+    "deliverable": "Provide an explicit edge list, the obstruction, and one perturbation test.",
+    "check": "Check connectivity, repeated vertices and hidden dependence on the drawing.",
+    "example": "A hub for a five-cycle must have degree at least five. A graph of maximum degree four rules it out."
+  },
+  "10": {
+    "reviewer": 6,
+    "plan": "Build the smallest concrete test. Predict what changes if one constraint is removed, and compare with the actual outcome.",
+    "deliverable": "Give a short demonstration that a skeptical reader could reproduce without accepting the analogy.",
+    "check": "Name a case the model cannot represent.",
+    "example": "Place three colors on the central triangle. Track which colors remain available to each neighboring vertex."
+  }
+}

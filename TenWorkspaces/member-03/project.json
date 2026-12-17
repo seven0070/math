@@ -1,0 +1,11 @@
+{
+  "lead": 3,
+  "reviewer": 8,
+  "state": "Proposed",
+  "title": "When do two ways of sampling agree?",
+  "claim": "Evaluate the principal claim of the supplied text. Choose a state invariant. Trace one accepted and one rejected instance, then bound the remaining transitions.",
+  "test": "Supply a reproducible decision procedure and a termination argument.",
+  "evidence": "",
+  "review": "",
+  "next": "Check boundary states such as the empty assignment or an unused color."
+}

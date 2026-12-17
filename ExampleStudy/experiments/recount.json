@@ -1,0 +1,46 @@
+{
+  "records": 377,
+  "groups": {
+    "initial": 8,
+    "followup": 146
+  },
+  "exceptions": [
+    339
+  ],
+  "paths": [
+    {
+      "edges": 12,
+      "sequence": [
+        "12"
+      ],
+      "weight": "1/4",
+      "shape": "A"
+    },
+    {
+      "edges": 11,
+      "sequence": [
+        "15",
+        "24"
+      ],
+      "weight": "1/4",
+      "shape": "B"
+    },
+    {
+      "edges": 11,
+      "sequence": [
+        "24",
+        "15"
+      ],
+      "weight": "1/4",
+      "shape": "B"
+    },
+    {
+      "edges": 12,
+      "sequence": [
+        "45"
+      ],
+      "weight": "1/4",
+      "shape": "A"
+    }
+  ]
+}

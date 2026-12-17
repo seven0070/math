@@ -1,0 +1,11 @@
+{
+  "lead": 5,
+  "reviewer": 9,
+  "state": "Proposed",
+  "title": "When do two ways of sampling agree?",
+  "claim": "Evaluate the principal claim of the supplied text. Specify domain, codomain and preserved relations. Test both directions of the proposed correspondence on the smallest examples.",
+  "test": "Write the forward map and either a reverse argument or a precise loss of information.",
+  "evidence": "",
+  "review": "",
+  "next": "Try a map that collapses two nonadjacent vertices."
+}

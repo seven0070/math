@@ -1,0 +1,110 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>Proof studio · Renaissance 28</title>
+<!-- FONT_LICENSE -->
+<style>
+@font-face{font-family:Chalk;src:url(data:font/ttf;base64,FONT_BYTES)}
+*{box-sizing:border-box}body{background:#f5f2e9;color:#193934;margin:0;font:15px/1.5 system-ui}
+main{max-width:1200px;margin:auto;padding:22px 4%}
+header,nav,.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px}header{border-bottom:1px solid #bcc9bf;padding-bottom:16px}
+small{font:bold 11px monospace;color:#94522d;letter-spacing:1.4px;text-transform:uppercase}
+h1,h2{font:normal 38px Georgia;margin:14px 0 7px}h2{font-size:24px}p{margin:8px 0 14px}
+button,select,input,textarea{background:#fffef9;border:1px solid #b7c7bb;color:inherit;padding:9px 12px;border-radius:7px;font:14px system-ui;max-width:100%}button,select,summary{cursor:pointer;font-weight:600}button:hover{border-color:#215849}button.on{background:#195245;color:white}button:disabled{opacity:.55}
+.layout{display:grid;grid-template-columns:224px minmax(0,1fr);gap:24px;margin-top:20px}
+aside button{display:block;text-align:left;width:100%;padding:11px 9px;background:none;border:0}aside span{font:12px monospace;margin-right:10px}aside{border-right:1px solid #ccd4c8;padding-right:12px}
+article,details{background:#fffcf5;padding:17px;border:1px solid #d6ddd2;border-radius:9px;margin-top:14px;overflow-wrap:anywhere}
+#board{margin:12px 0;background:radial-gradient(ellipse at 54% 40%,#335d51,#163d35);border:8px solid #a4754c;border-bottom-width:14px;box-shadow:inset 0 0 18px #112c28;padding:20px 5%;border-radius:6px;color:#fbfbec;min-height:320px;font:clamp(24px,2.6vw,33px)/1.25 Chalk,cursive;overflow-wrap:anywhere}
+#board small{color:#ffd599}#board p:last-child{color:#ffdb96}
+@keyframes write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}@media(prefers-reduced-motion:no-preference){#board p:last-child{animation:write .68s linear}}
+pre,textarea{font:14px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;width:100%}textarea{min-height:115px}
+a{color:#17564c}table{border-collapse:collapse;width:100%;table-layout:fixed}td,th{text-align:left;padding:9px;border-bottom:1px solid #d4d8ce}tr.bad{background:#ffe3c7}
+#select{display:none}#mode{font-size:13px}#custom input{width:44%}footer{padding:20px 0;font-size:13px}
+@media(max-width:800px){aside{display:none}#select{display:block}.layout{display:block}main{padding:12px 3%}h1{font-size:29px}button{padding:9px}#board{padding:12px 4%}}
+</style>
+<main><header><small>Renaissance &nbsp; / &nbsp; 28</small><nav><button id=pop>Separate terminal ↗</button><button id=export>Save research notes</button></nav></header>
+<h1>Proof studio</h1>
+<p id=summary></p>
+<div class=layout><aside><small>Research terminals</small><div id=roster></div></aside>
+<section><select id=select aria-label=Researcher></select>
+<div class=row><h2 id=name></h2><nav><button id=orig>Identity</button><button id=alt>Altered claim</button></nav></div>
+<div id=board><small id=topic></small><div id=steps></div></div>
+<div class=row><nav><button id=restart>Restart</button><button id=play>Play</button><button id=next class=on>Next line</button></nav><button id=chalk hidden>Continue in chalk room</button><span id=mode></span></div>
+<details id=custom hidden><summary>Check your own polynomial identity</summary>
+<p>Use integer coefficients, x, +, −, *, ^ and parentheses. Enter a keyboard minus for subtraction. Maximum degree bound 12.</p>
+<form id=calc><input id=lhs aria-label="Left side" value="(x+1)^2" maxlength=160 required> = <input id=rhs aria-label="Right side" value="x^2+1" maxlength=160 required><p><button>Check with SymPy</button></p></form><span id=error role=status></span></details>
+<article><small>Independent check</small><h2 id=reviewer></h2><p id=review></p>
+<table><thead><tr><th>x</th><th>Left</th><th>Right</th></tr></thead><tbody id=table></tbody></table></article>
+<details><summary id=formal></summary><pre id=lean></pre><p id=receipt></p></details>
+<details id=shelf><summary>Source library and method notes</summary><p id=method></p><p id=audit></p><label>Search all ten reading notes <input id=search type=search placeholder="e.g. congruences"></label><div id=refs></div></details>
+<article><small>Personal notebook</small><p>Record a source passage with its page number, a new conjecture or a challenge to the argument.</p>
+<textarea id=notes aria-label="Research notes"></textarea><div id=saved></div></article>
+</section></div>
+<footer>Historical simulations. The terminal names are role labels. The symbolic and integer checks run by fixed rules. No language model participates. These results apply to the displayed identities over the integers.</footer></main>
+<script>
+const D=STUDIO_DATA,$=s=>document.getElementById(s),make=(t,v)=>{let x=document.createElement(t);x.textContent=v;return x}
+let i=0,j=0,row,n=4,timer=null,work=[],request=0
+const receipt=D.receipt
+$('summary').textContent='10 research terminals · 20 benchmark claims · SymPy '+D.version+(receipt?' · '+receipt.verified+' Lean proofs checked at build time':' · Lean checks pending')
+function key(){return 'renaissance28.notes.'+i}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+function lines(){
+ $('steps').replaceChildren(...work.slice(0,n).map(s=>make('p',s)))
+ $('next').disabled=n>=4
+ $('mode').textContent='Line '+n+' of 4'
+}
+function shelf(){
+ let q=$('search').value.toLowerCase().trim()
+ $('refs').replaceChildren()
+ for(let [k,p] of D.people.entries()){
+  if(q?!Object.values(p).join(' ').toLowerCase().includes(q):k!==i)continue
+  let a=make('a',p.name+' · '+p.reference);a.href=p.link;a.target='_blank';a.rel='noopener noreferrer'
+  $('refs').append(make('hr',''),a,make('p',p.note))
+ }
+ if(!$('refs').childElementCount)$('refs').textContent='No matching source.'
+}
+function show(){
+ let p=D.people[i],r=row,t=r.table[r.witness??0],verdict=r.valid?'Identity confirmed for every integer x':'Counterexample at x = '+r.witness+' → '+t[1]+' ≠ '+t[2]
+ work=[r.lhs+' = '+r.rhs+' ?', 'Left − right = '+r.residual,'Degree bound '+r.bound+' → test x = 0 through '+r.bound,verdict]
+ $('topic').textContent=r.title+' · Integer domain';lines()
+ $('reviewer').textContent=D.people[(i+3)%10].name+' · review terminal'
+ $('review').textContent=(r.valid?'The two sides agree at '+r.table.length+' distinct integers. A nonzero polynomial of degree at most '+r.bound+' cannot have that many roots.':'A single mismatch refutes a universal claim. The first mismatch in this table occurs at x = '+r.witness+'.')+' The reviewer evaluates the original expressions using integer arithmetic.'
+ $('table').replaceChildren(...r.table.map(t=>{let tr=make('tr','');if(t[1]!==t[2])tr.className='bad';for(let v of t)tr.append(make('td',v));return tr}))
+ $('formal').textContent=j>=0&&receipt?'Lean 4 · verified benchmark statement':'Lean 4 · generated statement, unchecked'
+ $('lean').textContent='import Mathlib.Tactic.Ring\n\nexample : '+r.proof
+ $('receipt').textContent=j>=0&&receipt?'Seminar.lean SHA-256 · '+receipt.sha256:'Run the command-line checker with --lean to verify.'
+ $('orig').classList.toggle('on',j===0);$('alt').classList.toggle('on',j===1)
+ $('method').textContent=p.method;$('audit').textContent=p.audit;shelf()
+}
+function route(){
+ stop();request++;let [a,b]=location.hash.slice(1).split('-').map(Number)
+ i=Number.isInteger(a)&&a>=1&&a<=10?a-1:0;j=b===1?1:0;row=D.rows[2*i+j];n=4
+ $('select').value=i;$('search').value='';$('name').textContent=D.people[i].name;document.title=D.people[i].name+' · Proof studio'
+ Array.from($('roster').children).forEach((x,k)=>x.classList.toggle('on',k===i))
+ $('notes').value='';$('saved').textContent='Browser-local notes. Export before closing.'
+ try{$('notes').value=localStorage.getItem(key())||''}catch{}
+ $('error').textContent='';show()
+}
+function go(a,b){let h='#'+(a+1)+'-'+b;if(h===location.hash)route();else location.hash=h}
+D.people.forEach((p,k)=>{let b=make('button',p.name);b.prepend(make('span',String(k+1).padStart(2,'0')));b.onclick=()=>go(k,0);$('roster').append(b);$('select').add(new Option(p.name,k))})
+$('orig').onclick=()=>go(i,0);$('alt').onclick=()=>go(i,1);$('select').onchange=()=>go(+$('select').value,0)
+$('search').oninput=shelf
+$('restart').onclick=()=>{stop();n=1;lines()}
+$('next').onclick=()=>{stop();n=Math.min(4,n+1);lines()}
+$('play').onclick=()=>{if(timer)return stop();if(n===4)n=1;lines();$('play').textContent='Pause';timer=setInterval(()=>{n++;lines();if(n>=4)stop()},1900)}
+$('pop').onclick=()=>window.open(location.href.split('#')[0]+'#'+(i+1)+'-'+Math.max(j,0),'_blank','popup,width=1100,height=940,noopener')
+$('notes').oninput=()=>{try{localStorage.setItem(key(),$('notes').value);$('saved').textContent='Saved in this browser.'}catch{$('saved').textContent='Storage unavailable. Export your notes.'}}
+$('export').onclick=()=>{let link=make('a','');link.href=URL.createObjectURL(new Blob([[D.people[i].name+' · simulation',...work,D.people[i].link,$('notes').value].join('\n')],{type:'text/plain'}));link.download='Research-'+(i+1)+'.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)}
+if(D.token){
+ $('custom').hidden=$('chalk').hidden=false
+ $('calc').onsubmit=async e=>{
+  e.preventDefault();let id=++request;$('error').textContent='Checking…'
+  try{
+   let res=await fetch('/check28',{method:'POST',headers:{'X-Board-Token':D.token},body:JSON.stringify({lhs:$('lhs').value,rhs:$('rhs').value})})
+   let data=await res.json();if(id!==request)return
+   if(!res.ok)throw Error(data.error)
+   stop();row={...data,title:'Custom claim'};j=-1;n=4;show();$('error').textContent='Updated board. Custom statements have no Lean verification yet.'
+  }catch(err){if(id===request)$('error').textContent=err.message}
+ }
+ $('chalk').onclick=()=>{try{sessionStorage.setItem('checked20',JSON.stringify({id:i,question:row.lhs+' = '+row.rhs+' for all integers x?',lines:work,origin:'Proof studio'}));location.href='/boards#'+(i+1)}catch{$('error').textContent='Allow session storage first.'}}
+}
+window.onhashchange=route;route()
+</script></html>

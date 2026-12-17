@@ -1,0 +1,11 @@
+{
+  "lead": 7,
+  "reviewer": 5,
+  "state": "Proposed",
+  "title": "When do two ways of sampling agree?",
+  "claim": "Evaluate the principal claim of the supplied text. Choose a base case, vary one parameter and isolate the first step where the argument fails. Check whether the bound is uniform.",
+  "test": "Give a boundary case and a statement of exactly which assumption was lost.",
+  "evidence": "",
+  "review": "",
+  "next": "Test whether the same conclusion can survive by a different argument."
+}

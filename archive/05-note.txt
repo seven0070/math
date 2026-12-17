@@ -1,0 +1,3 @@
+Alexander Grothendieck • Historical reference — Éléments de géométrie algébrique I (1960), with Jean Dieudonné, schemes and morphisms.
+Editorial paraphrase and modern application. The language of schemes and morphisms lets one study objects through structure-preserving maps. A graph homomorphism is a modern analogy in this seminar. Check the reverse translation before calling two formulations equivalent.
+Reference link • https://www.numdam.org/item/PMIHES_1960__4__5_0.pdf

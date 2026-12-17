@@ -1,0 +1,11 @@
+{
+  "dependencies": {
+    "@companion-ai/feynman": "0.5.85"
+  },
+  "name": "renaissance-feynman-bridge",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

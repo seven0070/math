@@ -1,0 +1,11 @@
+{
+"title":"How often do different deletion paths end at different minimal shapes?",
+"lead":8,
+"reviewer":4,
+"state":"Proposed",
+"claim":"For a graph of shape F, choosing uniformly among deletions that preserve failure of three-coloring at each step gives the same distribution over final shapes as choosing uniformly among all complete valid deletion sequences.",
+"test":"List the allowable first deletions and the number of possible continuations from each child. Compare both distributions exactly. Distinguish labeled edge sequences from sequences of shape names.",
+"evidence":"The seven-class atlas records two deletions from F to A, two from F to D, and one from D to B. Both A and B are terminal.",
+"review":"",
+"next":"Does the equality persist for other finite families with branches of unequal length?"
+}

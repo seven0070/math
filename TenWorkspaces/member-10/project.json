@@ -1,0 +1,11 @@
+{
+  "lead": 10,
+  "reviewer": 6,
+  "state": "Proposed",
+  "title": "When do two ways of sampling agree?",
+  "claim": "Evaluate the principal claim of the supplied text. Build the smallest concrete test. Predict what changes if one constraint is removed, and compare with the actual outcome.",
+  "test": "Give a short demonstration that a skeptical reader could reproduce without accepting the analogy.",
+  "evidence": "",
+  "review": "",
+  "next": "Name a case the model cannot represent."
+}

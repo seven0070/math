@@ -1,0 +1,11 @@
+{
+  "lead": 8,
+  "reviewer": 4,
+  "state": "Proposed",
+  "title": "When do two ways of sampling agree?",
+  "claim": "Evaluate the principal claim of the supplied text. State the modulus and domain. Check all residues for the smallest obstruction, then separate necessary and sufficient conditions.",
+  "test": "Give an arithmetic certificate and explain how to translate it back.",
+  "evidence": "",
+  "review": "",
+  "next": "Try a noninvertible coefficient before canceling any factor."
+}

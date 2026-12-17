@@ -1,0 +1,3 @@
+Leonhard Euler • Historical reference — Solutio problematis ad geometriam situs pertinentis (published 1741), the Königsberg bridges.
+Editorial paraphrase and modern application. The bridges problem keeps track of which regions are joined and how visits use edges. Parity can obstruct a route. In a coloring problem, derive a fresh parity invariant rather than transferring the route criterion.
+Reference link • https://scholarlycommons.pacific.edu/euler-works/53/

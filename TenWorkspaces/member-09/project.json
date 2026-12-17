@@ -1,0 +1,11 @@
+{
+  "lead": 9,
+  "reviewer": 7,
+  "state": "Proposed",
+  "title": "When do two ways of sampling agree?",
+  "claim": "Evaluate the principal claim of the supplied text. Reduce the picture to incidences. Locate a minimal local obstruction, then try removing a vertex or edge.",
+  "test": "Provide an explicit edge list, the obstruction, and one perturbation test.",
+  "evidence": "",
+  "review": "",
+  "next": "Check connectivity, repeated vertices and hidden dependence on the drawing."
+}

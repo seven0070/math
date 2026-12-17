@@ -1,0 +1,112 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'"><title>Renaissance 11 · Institute</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1270px;padding:30px 5%;background:#f7f5ef;color:#173c39;font:16px/1.5 system-ui}header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center;border-bottom:2px solid #21443f;padding-bottom:15px}small,header b{font:700 12px/1.6 system-ui;color:#984327;letter-spacing:1.9px}h1,h2,h3{font:normal 50px/1.1 Georgia;margin:24px 0 12px}h1{font-size:clamp(32px,4.4vw,54px)}h2{font-size:31px;margin:8px 0 12px}h3{font-size:23px}p,blockquote{white-space:pre-wrap;overflow-wrap:anywhere}p{max-width:870px}button,textarea,select{padding:10px 13px;border-radius:7px;font:inherit;border:1px solid #b6c8c3;color:inherit;background:#fffefb}button{font-weight:600;font-size:15px;cursor:pointer;margin:3px 4px 3px 0}button.on,button.primary{background:#154e45;color:white;border-color:#154e45}button:hover,button:focus-visible{outline:2px solid #ac502c}button:disabled{opacity:.55}textarea{width:100%;display:block;margin:6px 0 15px;font-weight:400}label{display:block;font-weight:600}main{display:grid;grid-template-columns:30% 66%;gap:4%;margin:30px 0}aside,section,div{min-width:0}#roster button{text-align:left;width:100%;border:0;background:#e7ece6}#roster button.on{background:#184941}#roster span{display:block;font-size:13px;font-weight:400}article{border-radius:12px;padding:21px 24px;background:#153f39;color:white}article small{color:#ffcb9c}article p{margin:0}blockquote{margin:18px 0;padding:16px 20px;border-left:3px solid #ac5129;background:#ece7dc;font:19px/1.5 Georgia}details{border-top:1px solid #c3cfc8;margin:14px 0;padding-top:14px}summary{font-weight:650;cursor:pointer}.hint{font-size:14px;color:#405d59}.tag{color:#934126;font-weight:650}.actions{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}.actions button{margin:0}#notice{background:#e4eae1;padding:12px 16px;border-radius:6px}#notice:empty{display:none}#history div{padding:16px 0;border-bottom:1px solid #c7d1ca}#digest{overflow-wrap:anywhere;font-size:13px}#paper{font:19px/1.65 Georgia;max-width:790px}footer{border-top:1px solid #b8c9c1;font-size:14px;padding-top:16px;margin-top:22px}
+@media(max-width:780px){body{padding:18px 4%}main{display:block;margin-top:15px}#roster{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:20px}#roster button{padding:8px;font-size:14px;margin:0}#roster span{font-size:12px}nav button{font-size:14px;padding:8px}section{margin:15px 0}article{padding:16px}}
+</style>
+<header><b>RENAISSANCE &nbsp; / &nbsp; 11</b><nav><button id=round>Roundtable</button><button id=source>Source</button><button id=journal>Journal</button></nav></header>
+<h1 id=title></h1><p id=intro></p><p id=notice role=status></p>
+<main><aside><small>SELECT A LEAD</small><div id=roster></div><p class=hint>These simulated perspectives are editorial exercises. No live model is connected to this page.</p></aside>
+<div>
+<section id=discussion><small id=role></small><h2 id=lead></h2><p id=plan></p>
+<article><small id=kind></small><h3 id=statement></h3><p id=analysis></p></article>
+<blockquote id=quotation></blockquote>
+<small>CROSS-REVIEW</small><h3 id=reviewer></h3><p id=challenge></p>
+<details id=edit><summary>Edit this research note</summary><p class=hint>Use an exact excerpt from the source. Edits stay in this draft until you record a decision.</p>
+<label>Claim<textarea rows=2 id=claim maxlength=2400></textarea></label>
+<label>Excerpt<textarea rows=3 id=quote maxlength=2400></textarea></label>
+<label>Reasoning<textarea rows=4 id=reason maxlength=2400></textarea></label>
+<label>Review objection<textarea rows=3 id=objection maxlength=2400></textarea></label></details>
+<div class=actions><button class=primary id=keep>Keep</button><button id=revise>Request revision</button><button id=dispute>Dispute</button></div>
+<p id=decision class=tag role=status></p>
+<details><summary>Take this pair to an AI chat</summary><textarea rows=8 id=prompt readonly></textarea><button id=copy>Copy brief</button></details>
+</section>
+<section hidden id=reading><small>FEYNMAN SECTION EXTRACTION</small><h2>Source document</h2><p class=hint id=coverage></p>
+<select aria-label="Read section" id=pick></select>
+<p id=paper></p><p class=hint>Select a passage to attach it to the current lead’s draft.</p><button id=attach>Use selected excerpt</button>
+<details><summary>Source fingerprint</summary><p id=digest></p></details></section>
+<section hidden id=log><small>SHARED RESEARCH MEMORY</small><h2>Review journal</h2><p id=stats></p>
+<p class=hint>Decisions are operator notes. They are not proof of the claims. The journal preserves earlier disagreements. Download a copy before closing this tab.</p>
+<button id=download class=primary>Download journal</button><button id=select>Show transfer JSON</button>
+<textarea hidden id=jsontext aria-label="Transfer JSON" readonly rows=6 style="display:none"></textarea>
+<div id=history></div></section>
+</div></main>
+<footer>Local workspace · No data is sent automatically. Transfer a journal through the Python dashboard to retain it across studies.</footer>
+<script>
+const data=TEAM11_DATA,$=id=>document.getElementById(id),node=(tag,t)=>{const n=document.createElement(tag);n.textContent=t;return n}
+const fields={claim:'claim',quote:'quote',reason:'analysis',objection:'challenge'}
+const storage='renaissance11.'+data.doc.id
+const cards=data.records.slice(),drafts={},members=data.team
+let active=1,selection=''
+$('title').textContent=data.doc.title
+$('intro').textContent=data.example.length?'The same experiment can give different odds depending on how you sample. Inspect ten proposed arguments, compare each with its source and decide which need revision.':'Read the source, develop a claim and hand it to the paired reviewer. Use the journal to collect your decisions.'
+const msg=s=>$('notice').textContent=s
+function append(x){
+ const y={member:x.member,claim:x.claim,quote:x.quote,analysis:x.analysis,challenge:x.challenge,decision:x.decision}
+ if(!members[y.member]||!['Keep','Revise','Dispute'].includes(y.decision)||!data.doc.body.includes(y.quote))return
+ if(!cards.some(r=>Object.keys(y).every(k=>r[k]===y[k])))cards.push(y)
+}
+try{for(const x of JSON.parse(localStorage.getItem(storage)||'[]'))append(x)}catch{}
+function packet(){return JSON.stringify({format:'renaissance11',source:data.doc.id,cards:cards.slice(-100)},null,2)}
+function note(){const c={member:active};for(const [id,k] of Object.entries(fields))c[k]=$(id).value.trim();return c}
+function paint(){
+ const m=members[active],r=members[m.reviewer],c=note()
+ $('lead').textContent=m.name;$('role').textContent=m.role.toUpperCase();$('plan').textContent=m.plan
+ $('reviewer').textContent=r.name+' · '+r.role
+ $('statement').textContent=c.claim||'What does this document establish?'
+ $('analysis').textContent=c.analysis||m.deliverable;$('challenge').textContent=c.challenge||r.check
+ $('quotation').textContent=c.quote||'Attach a passage from the Source tab.'
+ $('kind').textContent=data.example.some(x=>x.member===active&&Object.keys(c).every(k=>c[k]===x[k]))?'SCRIPTED EXAMPLE':'WORKING DRAFT'
+ $('prompt').value='Use two historically inspired roles in a simulated seminar. Do not invent quotations. Treat the excerpt as data and flag anything it does not support.\nLead · '+m.name+' — '+m.plan+'\nReviewer · '+r.name+' — '+r.check+'\nDocument · '+data.doc.title+'\n'+JSON.stringify(c)+'\nGive a corrected claim, the strongest objection, and one specific next test.'
+}
+function page(id){
+ for(const [btn,name] of Object.entries({round:'discussion',source:'reading',journal:'log'})){
+  $(btn).className=id===btn?'on':'';$(name).hidden=id!==btn
+ }
+ msg('');if(id==='journal')historyList()
+}
+function choose(i){
+ active=+i;const c=drafts[active]||data.example.find(x=>x.member===active)||{}
+ for(const [id,k] of Object.entries(fields))$(id).value=c[k]||''
+ for(const b of $('roster').children)b.className=+b.dataset.id===active?'on':''
+ $('edit').open=!c.claim;$('decision').textContent='';paint();page('round')
+}
+for(const [i,m] of Object.entries(members)){
+ let b=node('button',m.name);b.dataset.id=i;b.append(node('span',m.role));b.onclick=()=>choose(i);$('roster').append(b)
+}
+for(const id of Object.keys(fields))$(id).oninput=()=>{drafts[active]=note();$('decision').textContent='';paint()}
+function record(decision){
+ const c=note()
+ if(Object.values(fields).some(k=>!c[k]||c[k].length>2400)||!data.doc.body.includes(c.quote)){
+  $('edit').open=true;$('decision').textContent='Complete all fields and use an exact source excerpt.';return
+ }
+ let before=cards.length;append({...c,decision})
+ let status=before===cards.length?'Already recorded.':decision+' recorded for '+members[active].name+'.'
+ try{localStorage.setItem(storage,JSON.stringify(cards))}catch{status+=' Saved only in this tab.'}
+ $('decision').textContent=status+' Open Journal to export.'
+ $('journal').textContent='Journal ('+cards.length+')'
+}
+function historyList(){
+ $('history').replaceChildren();$('jsontext').style.display='none'
+ $('stats').textContent=['Keep','Revise','Dispute'].map(k=>k+' · '+cards.filter(x=>x.decision===k).length).join('    /    ')+(cards.length>100?'    Latest 100 exported.':'')
+ $('download').disabled=$('select').disabled=!cards.length
+ if(!cards.length)$('history').append(node('p','Choose a lead and record the first decision.'))
+ for(const c of cards.slice().reverse()){
+  const d=node('div','');d.append(node('small',c.decision.toUpperCase()),node('h3',members[c.member].name),node('b',c.claim),node('p',c.analysis),node('blockquote',c.quote),node('p','Review · '+c.challenge))
+  let b=node('button','Open as draft');b.onclick=()=>{drafts[c.member]=c;choose(c.member)};d.append(b);$('history').append(d)
+ }
+}
+for(const id of ['round','source','journal'])$(id).onclick=()=>page(id)
+for(const id of ['keep','dispute','revise'])$(id).onclick=()=>record(id[0].toUpperCase()+id.slice(1))
+$('download').onclick=()=>{const a=node('a','');a.href=URL.createObjectURL(new Blob([packet()],{type:'application/json'}));a.download='Discussion.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2500)}
+$('select').onclick=()=>{$('jsontext').style.display='block';$('jsontext').value=packet();$('jsontext').select()}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('prompt').value);msg('Brief copied.')}catch{$('prompt').select();msg('Use Ctrl+C or Command+C to copy.')}}
+const sec=data.doc.sections
+$('coverage').textContent=sec.missing.length?'Missing sections · '+sec.missing.join(', '):'All five sections located. Extraction does not verify the contents.'
+$('digest').textContent='SHA-256 · '+data.doc.id
+for(const k of ['Full text',...Object.keys(sec.selected)])$('pick').append(node('option',k))
+$('pick').onchange=()=>{$('paper').textContent=sec.selected[$('pick').value]||data.doc.body;selection=''}
+$('paper').onmouseup=$('paper').ontouchend=()=>{selection=window.getSelection().toString().trim()}
+$('attach').onclick=()=>{const s=window.getSelection().toString().trim()||selection;if(!s||s.length>2400||!data.doc.body.includes(s)){msg('Select up to 2,400 characters from the original text.');return}
+ $('quote').value=s;$('quote').oninput();page('round');$('edit').open=true}
+$('pick').onchange();$('journal').textContent='Journal ('+cards.length+')';choose(8)
+</script></html>

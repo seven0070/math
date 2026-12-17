@@ -1,0 +1,102 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'"><title>Renaissance 09 · Conjecture lab</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:34px 5%;max-width:1170px;color:#123e39;background:#f7f5ed;font:16px/1.5 system-ui}header{padding-bottom:12px;border-bottom:2px solid #173e39;display:flex;justify-content:space-between;flex-wrap:wrap}header,small{font:700 12px/1.5 system-ui;letter-spacing:1.8px;color:#934227}h1,h2,h3{font:normal clamp(38px,5vw,64px)/1.09 Georgia;margin:28px 0 12px}h2{font-size:31px}h3{font-size:23px}p{max-width:850px;overflow-wrap:anywhere}button,select{padding:10px 12px;font:600 15px system-ui;border:1px solid #b9c9be;border-radius:6px;color:#194039;background:#fffefa;cursor:pointer;max-width:100%;margin:4px 3px 4px 0}button[aria-pressed=true],button.dark{background:#154d45;color:white}button:hover,button:focus-visible,select:focus-visible{outline:2px solid #b25831}.numbers{border-block:1px solid #bac9c0;display:grid;grid-template-columns:repeat(3,1fr);padding:14px 0;margin:24px 0;gap:8px}.numbers b{display:block;font:34px Georgia}.cols{display:grid;grid-template-columns:43% 53%;gap:4%;margin-top:16px}.cols>*{min-width:0}svg{width:100%;max-height:336px}figure{margin:0;text-align:center;padding:14px;border-radius:12px;background:#e6ebe3}figcaption{font-size:14px}article{background:#123e39;color:white;padding:17px 22px;margin:16px 0;border-radius:10px}article small{color:#ffd4ab}article p{margin:6px 0}a{color:inherit}details{border-top:1px solid #c3d1ca;padding:14px 0}summary{cursor:pointer;font-weight:bold}.bar{background:#e1e7de;border-radius:8px;margin:4px 0 8px;overflow:hidden;height:12px}.bar div{background:#1e6358;height:100%}.bar .rust{background:#b7502b}.amount{float:right}.metric{margin-bottom:15px}.metric b{font-size:17px}.scroll{overflow:auto;max-height:355px}table{width:100%;text-align:left;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:10px 8px;border-bottom:1px solid #c4d0c6}th{background:#e3eae2;position:sticky;top:0}#result{padding:15px 20px;border-left:3px solid #a6502d;background:#f1e5d9}#options{display:flex;flex-wrap:wrap}#shape{min-width:210px}#trace{font-size:14px}label{display:inline-block}footer{font-size:14px;margin:24px 0}#message{color:#944124;font-weight:bold}@media(max-width:730px){.cols{display:block}.numbers b{font-size:26px}.numbers{font-size:13px}figure{margin-bottom:18px}body{padding:18px 4%}th,td{font-size:14px}#shape{width:100%}}
+</style>
+<header>RENAISSANCE &nbsp; / &nbsp; 09 &nbsp; · &nbsp; CONJECTURE LAB <a href="#claims">Test a conjecture ↓</a></header>
+<h1>Two ways to choose at random</h1>
+<p>Start with a graph that cannot be colored with three colors. Remove edges one at a time, keeping that property. Stop when no more removals are legal. Does picking the next edge uniformly give the same final shape probabilities as picking an entire legal sequence uniformly?</p>
+<div class=numbers><div><b>377</b>starting shapes</div><div><b>224</b>matching distributions</div><div><b>153</b>different distributions</div></div>
+<div id=options><button id=counter>Counterexample</button><button id=original>Original shape F</button><button id=full>Complete graph</button><select id=shape aria-label="Starting graph"></select></div>
+<div class=cols><figure><svg id=graph viewBox="0 0 410 386" role=img aria-label="Seven numbered vertices. Orange dashed lines indicate legal deletions."></svg><figcaption id=caption></figcaption></figure>
+<section><small id=metadata></small><h2 id=verdict></h2><div id=bars></div><div id=counts></div></section></div>
+<article><small>WHY THE ODDS CHANGE</small><p id=reason></p></article>
+<details open><summary>Inspect the first choice</summary>
+<p>Each row is a different edge. Under the second rule the chance of each first move depends on how many complete sequences follow it. Follow a move to see its child shape with fresh vertex labels.</p>
+<div class=scroll><table><thead><tr><th>Edge</th><th>Next edge</th><th>Full sequence</th><th>Completions</th><th>Child</th></tr></thead><tbody id=moves></tbody></table></div><button id=back>Previous shape</button></details>
+<details id=paths><summary>Complete sequence audit</summary><div id=trace></div></details>
+<details><summary>Scope and method</summary>
+<p>The study covers simple graphs on seven vertices, including isolated vertices. A shape represents all graphs that differ only by vertex names. The 377 shapes represent 640,105 labeled starting graphs. The two distributions differ for 269,060 labeled graphs. Comparisons concern terminal shapes, not the identities of individual edges.</p>
+<p>In each shape, every legal edge contributes separately, even when several moves yield the same child shape. A terminal graph has one empty sequence. Exact fractions are propagated from smaller graphs. To check path counts separately, fix a terminal subgraph. Every order of deleting the extra edges preserves that subgraph, so the number of orders is the factorial of the number of extra edges. Sum over distinct terminal subgraphs.</p>
+<p>The four terminal types are a four-clique, a five-cycle with a hub, and shapes A and B from the earlier atlas. Unused vertices are isolated. Shape numbers on this page are local identifiers. The checks are finite and do not settle P versus NP.</p></details>
+<section id=claims><h2>Test a conjecture</h2>
+<p>The program generated simple “if–then” rules from shapes with at most 12 edges and checked them on the 201 remaining shapes. Some rules overlap. A legal first move is one edge deletion. Distinct child shapes count its possible results up to vertex relabeling. No matching test cases means the rule is untested beyond its original examples.</p>
+<label>Filter <select id=filter><option>All rules</option><option>Refuted</option><option>Survived</option><option>Untested</option></select></label>
+<select id=rule aria-label="Candidate rule"></select><div id=result></div><button id=inspect>Inspect example ↑</button><button class=dark id=export>Download review project</button><p id=message role=status></p>
+<p>Import the downloaded project into ResearchLab.html to assign roles, or use the Python research director to prepare a local review brief. The proposed reviewers are simulated roles. They have not reviewed these results.</p></section>
+<footer>Offline data explorer · The exact calculations, graph definitions and independent checker are in Renaissance9.zip.</footer>
+<script>
+const D=POLICY_DATA,R=D.rows,$=id=>document.getElementById(id),el=(tag,s)=>{const n=document.createElement(tag);n.textContent=s;return n}
+const fmt=n=>n.toLocaleString('en-US'),ratio=s=>{let [a,b=1]=s.split('/');return Number(a)/Number(b)}
+const label=i=>R[i].name?'Shape '+R[i].name:'Graph '+(i+1)
+function terminal(i){return ({6:'Four-clique',10:'Five-cycle with hub',11:'Shape B',12:'Shape A'})[R[i].edge_count]}
+const pct=v=>(100*v).toLocaleString('en-US',{maximumFractionDigits:4})+'%'
+const stack=[];let current=-1
+function svg(t,a,s){let n=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)n.setAttribute(k,a[k]);if(s)n.textContent=s;$('graph').append(n)}
+function plot(r,i){
+ const xy=[null];for(let v=0;v<7;v++){let t=2*Math.PI*v/7;xy.push([205+169*Math.sin(t),196-167*Math.cos(t)])}
+ if(i===D.counter)xy.splice(1,7,[196,192],[194,41],[320,143],[289,302],[104,305],[65,141],[376,345])
+ $('graph').replaceChildren()
+ const allowed=new Set(r.moves.map(x=>x[0]))
+ for(const e of r.edges){
+ const [x1,y1]=xy[e[0]],[x2,y2]=xy[e[1]],ok=allowed.has(e)
+ svg('line',{x1,y1,x2,y2,stroke:ok?'#b34b23':'#507067','stroke-width':ok?3.4:2.4,'stroke-dasharray':ok?'7 4':'none'})}
+ for(let v=1;v<=7;v++){const [x,y]=xy[v];svg('circle',{cx:x,cy:y,r:20,fill:'#fffefa',stroke:'#153f39','stroke-width':2});svg('text',{x,y:y+6,'font-weight':700,'text-anchor':'middle',fill:'#153f39'},String(v))}
+ $('caption').textContent=r.moves.length+' legal deletions shown as dashed orange edges. Crossings do not add vertices.'
+}
+function draw(i,remember=true){
+ if(remember&&current>=0&&current!==i)stack.push(current)
+ current=i;const r=R[i];$('shape').value=i;$('back').disabled=!stack.length
+ for(const [id,k] of [['counter',D.counter],['original',D.original],['full',R.length-1]])$(id).setAttribute('aria-pressed',String(k===i))
+ plot(r,i)
+ $('metadata').textContent=label(i).toUpperCase()+' · '+r.edge_count+' EDGES · '+fmt(r.size)+' LABELINGS'
+ $('verdict').textContent=r.agree?'Same terminal odds':'Different terminal odds'
+ $('bars').replaceChildren()
+ for(const o of r.distribution){
+ const div=el('div','');div.className='metric';div.append(el('b',terminal(o.end)))
+ for(const k of ['step','paths']){
+ const v=ratio(o[k]),row=el('div',k==='step'?'Next edge':'Full sequence'),amt=el('span',pct(v));amt.className='amount';row.prepend(amt);const bar=el('div',''),inner=el('div','');bar.className='bar';inner.style.width=(100*v)+'%';inner.className=k==='step'?'':'rust';bar.append(inner);div.append(row,bar)
+ }
+ div.append(el('div','Exact odds · '+o.step+' vs '+o.paths));$('bars').append(div)}
+ $('counts').textContent=fmt(r.total)+(r.total===1?' complete sequence':' complete sequences')
+ $('reason').textContent=i===D.counter?'Deleting edge 2–3 immediately leaves the wheel. Each of the other five first moves leads to a four-clique in 24 possible orders. The wheel therefore gets 1 of 6 first moves but only 1 of 121 complete sequences. Vertex 7 is isolated.':i===D.original?'Every legal first move has one completion. Two go straight to A. The other two require one more deletion and end at B. Both rules give each terminal shape probability 1/2.':!r.moves.length?'No further deletion is legal. The single empty sequence leaves this shape unchanged.':r.distribution.length===1?'Every path reaches the same terminal shape. The rules can weight individual sequences differently without changing this outcome.':'Compare the number of continuations in each row below. A uniform choice of complete sequence favors first edges with more continuations.'
+ $('moves').replaceChildren()
+ for(const [e,j] of r.moves){
+ const tr=el('tr','');for(const s of [e.split('').join('–'),'1/'+r.moves.length,fmt(R[j].total)+' / '+fmt(r.total),fmt(R[j].total)])tr.append(el('td',s))
+ const td=el('td',''),btn=el('button',label(j));btn.onclick=()=>{draw(j);$('options').scrollIntoView()};td.append(btn);tr.append(td);$('moves').append(tr)}
+ $('trace').replaceChildren()
+ const records=D.traces[i];$('paths').hidden=!records
+ if(records){
+ const div=el('div','');div.className='scroll'
+ div.append(el('p','Original vertex labels are retained in these sequences. Each complete sequence has weight 1/'+records.length+' under the full-sequence rule.'))
+ for(const x of records)div.append(el('p',x.sequence.map(s=>s.split('').join('–')).join(' → ')+' · '+x.remaining+' edges remain · next-edge weight '+x.step))
+ $('trace').append(div)}
+}
+for(const [i,r] of R.entries()){let o=el('option',label(i)+' · '+r.edge_count+' edges');o.value=i;$('shape').append(o)}
+$('shape').onchange=()=>draw(+$('shape').value)
+$('counter').onclick=()=>draw(D.counter);$('original').onclick=()=>draw(D.original);$('full').onclick=()=>draw(R.length-1)
+$('back').onclick=()=>{if(stack.length)draw(stack.pop(),false)}
+const statusOf=x=>!x.tested?'Untested':x.failed?'Refuted':'Survived'
+const claim=x=>'If '+x.rule.toLowerCase()+', the two distributions '+(x.expected?'agree.':'differ.')
+function evidence(x){return 'Matched '+x.initial+' initial shapes. Among '+x.tested+' further matching shapes, '+x.failed+' contradicted the prediction.'}
+function rule(){return D.rules[+$('rule').value]}
+function display(){
+ const x=rule();$('result').replaceChildren(el('h3',claim(x)),el('p',statusOf(x)+' · '+evidence(x)),el('p',(x.failed?'Counterexample':'Illustration')+' · '+label(x.sample)+' · '+R[x.sample].edge_count+' edges.'))
+ $('message').textContent=''
+}
+function populate(){
+ $('rule').replaceChildren()
+ for(const [i,x] of D.rules.entries()){
+ if($('filter').value!=='All rules'&&statusOf(x)!==$('filter').value)continue
+ const o=el('option',x.rule);o.value=i;$('rule').append(o)}
+ $('rule').selectedIndex=0;display()
+}
+$('filter').onchange=populate;$('rule').onchange=display
+$('inspect').onclick=()=>{draw(rule().sample);$('options').scrollIntoView()}
+function project(x){
+ const r=R[x.sample]
+ return {title:'Deletion policies · '+x.rule,lead:8,reviewer:4,state:x.failed?'Refuted':x.tested?'In review':'Inconclusive',claim:'On seven-vertex simple graphs without a three-coloring, delete only edges that preserve this property until stuck. Compare terminal shapes under a uniform next move and a uniform full legal sequence. '+claim(x),test:'Fit the rule on all applicable shapes of at most 12 edges. Check matching shapes with 13–21 edges using exact fractions.',evidence:evidence(x)+' '+label(x.sample)+' has edges '+r.edges.join(', ')+'. Each pair of digits denotes an edge. Terminal odds for next move versus full sequence: '+r.distribution.map(o=>terminal(o.end)+' '+o.step+' versus '+o.paths).join(', ')+'.',review:'Automated finite check only. '+(x.failed?'The supplied example contradicts the claim.':x.tested?'No contradiction in this domain.':'No matching cases in the second group.'),next:'Recalculate the example from the edge list. Which assumptions about terminal shapes or vertex count are essential?'}
+}
+$('export').onclick=()=>{
+ const a=el('a','');a.href=URL.createObjectURL(new Blob([JSON.stringify(project(rule()),null,2)],{type:'application/json'}));a.download='Conjecture.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('message').textContent='Project prepared for Gauss and Ramanujan.'}
+draw(D.counter);populate()
+</script></html>

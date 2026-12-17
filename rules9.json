@@ -1,0 +1,330 @@
+[
+  {
+    "rule": "Legal first moves ≥ 12",
+    "expected": true,
+    "initial": 5,
+    "tested": 118,
+    "failed": 102,
+    "sample": 310
+  },
+  {
+    "rule": "Distinct child shapes ≤ 3",
+    "expected": true,
+    "initial": 98,
+    "tested": 37,
+    "failed": 22,
+    "sample": 248
+  },
+  {
+    "rule": "Distinct child shapes = 6",
+    "expected": true,
+    "initial": 16,
+    "tested": 25,
+    "failed": 19,
+    "sample": 198
+  },
+  {
+    "rule": "Legal first moves = 12",
+    "expected": true,
+    "initial": 5,
+    "tested": 21,
+    "failed": 16,
+    "sample": 110
+  },
+  {
+    "rule": "Distinct child shapes = 3",
+    "expected": true,
+    "initial": 42,
+    "tested": 22,
+    "failed": 13,
+    "sample": 248
+  },
+  {
+    "rule": "Legal first moves = 8",
+    "expected": true,
+    "initial": 10,
+    "tested": 14,
+    "failed": 13,
+    "sample": 251
+  },
+  {
+    "rule": "Distinct child shapes ≤ 2",
+    "expected": true,
+    "initial": 56,
+    "tested": 15,
+    "failed": 9,
+    "sample": 192
+  },
+  {
+    "rule": "Distinct child shapes = 2",
+    "expected": true,
+    "initial": 30,
+    "tested": 10,
+    "failed": 6,
+    "sample": 192
+  },
+  {
+    "rule": "Distinct child shapes = 1",
+    "expected": true,
+    "initial": 22,
+    "tested": 5,
+    "failed": 3,
+    "sample": 358
+  },
+  {
+    "rule": "Distinct child shapes ≤ 1",
+    "expected": true,
+    "initial": 26,
+    "tested": 5,
+    "failed": 3,
+    "sample": 358
+  },
+  {
+    "rule": "Reachable terminal shapes ≥ 2",
+    "expected": false,
+    "initial": 8,
+    "tested": 146,
+    "failed": 1,
+    "sample": 339
+  },
+  {
+    "rule": "Reachable terminal shapes = 2",
+    "expected": false,
+    "initial": 8,
+    "tested": 84,
+    "failed": 1,
+    "sample": 339
+  },
+  {
+    "rule": "Legal first moves = 4",
+    "expected": true,
+    "initial": 25,
+    "tested": 3,
+    "failed": 1,
+    "sample": 248
+  },
+  {
+    "rule": "Legal first moves ≤ 4",
+    "expected": true,
+    "initial": 58,
+    "tested": 3,
+    "failed": 1,
+    "sample": 248
+  },
+  {
+    "rule": "Legal first moves ≤ 5",
+    "expected": true,
+    "initial": 92,
+    "tested": 3,
+    "failed": 1,
+    "sample": 248
+  },
+  {
+    "rule": "Reachable terminal shapes = 1",
+    "expected": true,
+    "initial": 168,
+    "tested": 55,
+    "failed": 0,
+    "sample": 323
+  },
+  {
+    "rule": "Reachable terminal shapes ≤ 1",
+    "expected": true,
+    "initial": 168,
+    "tested": 55,
+    "failed": 0,
+    "sample": 323
+  },
+  {
+    "rule": "Largest degree = 4",
+    "expected": true,
+    "initial": 54,
+    "tested": 5,
+    "failed": 0,
+    "sample": 339
+  },
+  {
+    "rule": "Largest degree ≤ 4",
+    "expected": true,
+    "initial": 58,
+    "tested": 5,
+    "failed": 0,
+    "sample": 339
+  },
+  {
+    "rule": "Distinct child shapes = 0",
+    "expected": true,
+    "initial": 4,
+    "tested": 0,
+    "failed": 0,
+    "sample": 0
+  },
+  {
+    "rule": "Distinct child shapes ≤ 0",
+    "expected": true,
+    "initial": 4,
+    "tested": 0,
+    "failed": 0,
+    "sample": 0
+  },
+  {
+    "rule": "Edges = 10",
+    "expected": true,
+    "initial": 30,
+    "tested": 0,
+    "failed": 0,
+    "sample": 98
+  },
+  {
+    "rule": "Edges = 8",
+    "expected": true,
+    "initial": 6,
+    "tested": 0,
+    "failed": 0,
+    "sample": 2
+  },
+  {
+    "rule": "Edges = 9",
+    "expected": true,
+    "initial": 15,
+    "tested": 0,
+    "failed": 0,
+    "sample": 3
+  },
+  {
+    "rule": "Edges ≤ 10",
+    "expected": true,
+    "initial": 54,
+    "tested": 0,
+    "failed": 0,
+    "sample": 0
+  },
+  {
+    "rule": "Edges ≤ 7",
+    "expected": true,
+    "initial": 3,
+    "tested": 0,
+    "failed": 0,
+    "sample": 0
+  },
+  {
+    "rule": "Edges ≤ 8",
+    "expected": true,
+    "initial": 9,
+    "tested": 0,
+    "failed": 0,
+    "sample": 0
+  },
+  {
+    "rule": "Edges ≤ 9",
+    "expected": true,
+    "initial": 24,
+    "tested": 0,
+    "failed": 0,
+    "sample": 0
+  },
+  {
+    "rule": "Isolated vertices = 2",
+    "expected": true,
+    "initial": 4,
+    "tested": 0,
+    "failed": 0,
+    "sample": 1
+  },
+  {
+    "rule": "Isolated vertices ≥ 2",
+    "expected": true,
+    "initial": 5,
+    "tested": 0,
+    "failed": 0,
+    "sample": 0
+  },
+  {
+    "rule": "Largest degree = 3",
+    "expected": true,
+    "initial": 4,
+    "tested": 0,
+    "failed": 0,
+    "sample": 0
+  },
+  {
+    "rule": "Largest degree ≤ 3",
+    "expected": true,
+    "initial": 4,
+    "tested": 0,
+    "failed": 0,
+    "sample": 0
+  },
+  {
+    "rule": "Legal first moves = 0",
+    "expected": true,
+    "initial": 4,
+    "tested": 0,
+    "failed": 0,
+    "sample": 0
+  },
+  {
+    "rule": "Legal first moves = 1",
+    "expected": true,
+    "initial": 5,
+    "tested": 0,
+    "failed": 0,
+    "sample": 1
+  },
+  {
+    "rule": "Legal first moves = 2",
+    "expected": true,
+    "initial": 10,
+    "tested": 0,
+    "failed": 0,
+    "sample": 2
+  },
+  {
+    "rule": "Legal first moves = 3",
+    "expected": true,
+    "initial": 14,
+    "tested": 0,
+    "failed": 0,
+    "sample": 3
+  },
+  {
+    "rule": "Legal first moves = 5",
+    "expected": true,
+    "initial": 34,
+    "tested": 0,
+    "failed": 0,
+    "sample": 11
+  },
+  {
+    "rule": "Legal first moves ≤ 0",
+    "expected": true,
+    "initial": 4,
+    "tested": 0,
+    "failed": 0,
+    "sample": 0
+  },
+  {
+    "rule": "Legal first moves ≤ 1",
+    "expected": true,
+    "initial": 9,
+    "tested": 0,
+    "failed": 0,
+    "sample": 0
+  },
+  {
+    "rule": "Legal first moves ≤ 2",
+    "expected": true,
+    "initial": 19,
+    "tested": 0,
+    "failed": 0,
+    "sample": 0
+  },
+  {
+    "rule": "Legal first moves ≤ 3",
+    "expected": true,
+    "initial": 33,
+    "tested": 0,
+    "failed": 0,
+    "sample": 0
+  }
+]

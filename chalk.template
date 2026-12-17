@@ -1,0 +1,181 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Chalk room · Renaissance 13</title>
+<!-- FONT_LICENSE -->
+<style>
+@font-face{font-family:Chalk;src:url(data:font/ttf;base64,FONT_BYTES)}
+*{box-sizing:border-box}body{margin:0;background:#f4f1e8;color:#192f2b;font:15px system-ui}main{max-width:1350px;margin:auto;padding:22px 4%}
+header,.bar,form,nav,.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #c5cbc1;padding-bottom:16px;margin-bottom:22px}
+small,.label{font:bold 11px monospace;text-transform:uppercase;letter-spacing:1.4px;color:#935333}
+button,input,select{font:inherit;border:1px solid #bfc7bd;border-radius:7px;background:#fffef9;color:inherit;padding:9px 12px;cursor:pointer}
+button{font-size:13px;font-weight:600}button:hover{border-color:#287661}button:disabled{opacity:.48;cursor:default}
+.active,.primary{background:#154b40;color:white;border-color:#154b40}h1,h2{font:normal 39px Georgia;margin:5px 0 9px}h2{font-size:23px}p{line-height:1.5;margin:8px 0 15px}
+.layout{display:grid;grid-template-columns:222px minmax(0,1fr);gap:28px}
+aside button{display:block;width:100%;text-align:left;background:none;border:0;padding:11px 7px;font-size:14px}
+aside span{font:12px monospace;opacity:.7;margin-right:9px}aside em{display:block;font:12px system-ui;margin:4px 0 0 24px;opacity:.8}
+aside{border-right:1px solid #cbd0c7;padding-right:15px}
+#select{display:none}.bar{justify-content:space-between}.tools{margin:12px 0}
+.frame{background:linear-gradient(110deg,#a27348,#c69b6b 32%,#94623b);padding:9px 9px 14px;border-radius:5px;box-shadow:0 5px 9px #32221724;position:relative}
+.frame:after{content:"";position:absolute;bottom:10px;right:8%;background:#fff7cf;width:38px;height:6px;border-radius:2px;box-shadow:-46px 0 #e5b799,0 2px 3px #23170799}
+.board{position:relative;container-type:inline-size;background:radial-gradient(ellipse at 43% 70%,#32584b,#1d4239 72%,#143029);box-shadow:inset 0 0 22px #08191190;color:#f6f6e5;aspect-ratio:2.04;overflow:hidden}
+.board:before{content:"";position:absolute;inset:0;opacity:.06;background:repeating-linear-gradient(178deg,transparent 0 4px,#fff4 5px,transparent 6px 10px)}
+.writing{padding:4cqw 5cqw;font:4cqw/1.44 Chalk,cursive;text-shadow:1px 0 #ffffff38;overflow-wrap:anywhere}
+.line{white-space:pre;min-height:5.76cqw}.line:last-child{color:#ffdf97}
+canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:crosshair}
+.terminal{background:#152b29;color:#edf8f1;border-radius:9px;margin-top:14px;padding:15px}.terminal small{color:#a3d6c6}
+input{cursor:text;flex:1;min-width:100px;background:#223d39;color:#fff;border-color:#42635b;font:15px monospace}input::placeholder{color:#afc6bf}
+form{margin:12px 0 6px}.muted{font-size:13px;color:#54635b}.terminal .muted{color:#bfcec8}#notice{color:#97421d}
+#wall{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:24px}article{min-width:0}
+[hidden]{display:none!important}summary{cursor:pointer;margin:16px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+@media(max-width:830px){aside{display:none}.layout{display:block}#select{display:block}h1{font-size:30px}button{padding:9px}main{padding:14px 3%}.frame{padding:5px 5px 12px}.tools{gap:5px}header{margin-bottom:12px}}
+</style>
+<main><header><div><small>Renaissance &nbsp; / &nbsp; 13</small><h2>Chalk room</h2>Ten simulated researchers</div>
+<nav><button id=runall hidden class=primary>Play all examples</button><button id=all>All boards</button><button id=pop>Open separate window ↗</button><button id=save>Save transcript</button></nav></header>
+<div id=notice role=status></div><section id=wall hidden></section>
+<div class=layout id=desk><aside id=roster></aside>
+<section><select id=select aria-label=Researcher></select>
+<div class=bar><div><small id=role></small><h1 id=name></h1></div><button id=example>Load example</button></div>
+<p id=question></p>
+<div class=frame><div class=board><div class=writing id=writing></div><canvas id=pad width=1600 height=784 aria-label="Freehand chalk layer"></canvas></div></div>
+<div class="bar tools"><nav><button id=back>←</button><span id=page></span><button id=forward>→</button><button id=next class=primary>Next line</button><button id=play>Play</button></nav>
+<nav><button id=white class=active>White</button><button id=gold>Gold</button><button id=erase>Eraser</button><button id=undo>Undo stroke</button></nav></div>
+<div class=terminal><div class=bar><small id=prompt></small><span id=status class=muted></span></div>
+<form id=entry><span>❯</span><input id=cmd maxlength=2000 placeholder="Write an equation or enter a new question" aria-label="Terminal input" autocomplete=off><button>Write line</button><button type=button id=fresh>New problem</button><button type=button id=ask>Ask model</button></form>
+<div class=muted id=hint></div></div>
+<details><summary>Full transcript and earlier problems</summary><pre id=log></pre></details>
+<p class=muted id=storage></p></section></div></main>
+<script>
+const D=ROOM_DATA,$=id=>document.getElementById(id),team=D.team,el=(tag,text)=>{let a=document.createElement(tag);a.textContent=text;return a}
+const key=i=>'renaissance13.board.'+i, example=i=>({question:team[i].question,lines:[{text:team[i].steps[0],source:'Scripted'}],queue:team[i].steps.slice(1),ink:{},old:[],draft:''})
+function read(i){try{return JSON.parse(localStorage.getItem(key(i)))||example(i)}catch{return example(i)}}
+const boards=team.map((_,i)=>read(i)),busy=new Set()
+let id=0,page=0,pen='white',timer=null,stroke=null
+function store(i=id){try{localStorage.setItem(key(i),JSON.stringify(boards[i]))}catch{$('storage').textContent='Browser storage unavailable or full. Save your transcript before closing.'}}
+const b=()=>boards[id],num=i=>String(i+1).padStart(2,'0')
+function rows(a){
+ let r=[]
+ for(let line of a.lines){
+  let s=line.text.trim()
+  while(s){let k=Math.min(s.length,42);if(k<s.length&&s.lastIndexOf(' ',k)>20)k=s.lastIndexOf(' ',k)
+   r.push(s.slice(0,k));s=s.slice(k).trimStart()}
+ }
+ return r
+}
+function last(a){return Math.max(0,Math.ceil(rows(a).length/7)-1)}
+function lines(box,a,p){
+ box.replaceChildren()
+ for(let s of rows(a).slice(p*7,p*7+7)){
+  const d=el('div',s);d.className='line';box.append(d)
+  if(d.scrollWidth>d.clientWidth)d.style.fontSize=3.9*d.clientWidth/d.scrollWidth+'cqw'
+ }
+}
+function paint(c,a,p){
+ const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height)
+ for(let s of a.ink[p]||[]){
+  ctx.globalCompositeOperation=s.pen==='erase'?'destination-out':'source-over'
+  ctx.strokeStyle=s.pen==='gold'?'#ffd37a':'#faf9ea';ctx.lineWidth=s.pen==='erase'?48:5;ctx.lineCap=ctx.lineJoin='round'
+  ctx.beginPath();ctx.moveTo(...s.points[0]);for(let pt of s.points)ctx.lineTo(...pt);ctx.stroke()
+ }
+}
+function transcript(a){return [...a.old,a].map(t=>t.question+'\n'+t.lines.map(l=>'['+l.source+'] '+l.text).join('\n')).join('\n\n')}
+function render(){
+ let a=b(),t=team[id];page=Math.min(page,last(a))
+ $('name').textContent=t.name;$('role').textContent=t.role;$('select').value=id
+ document.title=t.name+' · Chalk room'
+ Array.from($('roster').children).forEach((x,i)=>x.classList.toggle('active',i===id))
+ $('question').textContent=a.question;$('prompt').textContent='Terminal '+num(id)+' / '+t.name
+ $('page').textContent=(page+1)+' / '+(last(a)+1)
+ $('cmd').value=a.draft;$('log').textContent=transcript(a)
+ $('status').textContent=busy.has(id)?'Waiting for model…':(a.lines.at(-1)?.source||'Blank')+' · '+a.queue.length+' lines waiting'
+ $('ask').disabled=!t.model||busy.has(id);$('fresh').disabled=$('example').disabled=busy.has(id)
+ $('hint').textContent=t.model?'Ask model sends the question, recent text and input to '+t.model+' once. Drawing stays local.':'Local mode · Write by hand or type a line. New problem uses your input as a title. Examples are scripted.'
+ $('next').disabled=$('play').disabled=!a.queue.length;$('play').textContent=timer?'Pause':'Play'
+ $('back').disabled=!page;$('forward').disabled=page===last(a)
+ $('undo').disabled=!a.ink[page]?.length
+ lines($('writing'),a,page);paint($('pad'),a,page)
+}
+function stop(){clearInterval(timer);timer=null}
+function append(i,text,source){let a=boards[i];a.lines.push({text,source});store(i)
+ if(i===id){page=last(a);render()}if(!$('wall').hidden)wall()}
+function step(){if(!b().queue.length)return stop();let s=b().queue.shift();if(!b().queue.length)stop();append(id,s,'Scripted')}
+$('next').onclick=step;$('play').onclick=()=>{if(timer)stop();else{timer=setInterval(step,1650);step()}render()}
+$('back').onclick=()=>{stop();page--;render()};$('forward').onclick=()=>{page++;render()}
+function start(isExample){
+ const old=b(),q=old.draft.trim()
+ if(!isExample&&!q)return $('cmd').focus()
+ stop();const a=example(id);a.old=old.old.concat({question:old.question,lines:old.lines,ink:old.ink})
+ if(!isExample){a.question=q;a.lines=[];a.queue=[]}
+ boards[id]=a;page=0;store();render()
+}
+$('fresh').onclick=()=>start(false);$('example').onclick=()=>start(true)
+$('cmd').oninput=()=>{b().draft=$('cmd').value;store()}
+$('entry').onsubmit=e=>{e.preventDefault();const s=b().draft.trim();if(s){stop();b().draft='';append(id,s,'Manual');$('cmd').focus()}}
+$('ask').onclick=async()=>{
+ const i=id,a=b(),draft=a.draft.trim();stop();busy.add(i);render();$('notice').textContent=''
+ try{
+  const res=await fetch('/board-step',{method:'POST',headers:{'X-Board-Token':D.token,'Content-Type':'application/json'},body:JSON.stringify({member:i+1,question:a.question,notes:(a.lines.map(x=>x.text).join('\n')+'\n'+draft).slice(-4000)})})
+  if(!res.ok)throw Error()
+  const r=await res.json()
+  if(draft){if(a.draft.trim()===draft)a.draft='';append(i,draft,'Manual')}
+  for(const line of r.lines)append(i,line,'Model · '+r.model+' · unchecked')
+ }catch{$('notice').textContent=team[i].name+' · Could not get a reply. Check model settings and request limit.'}
+ finally{busy.delete(i);render()}
+}
+for(let color of ['white','gold','erase'])$(color).onclick=()=>{$(pen).classList.remove('active');pen=color;$(pen).classList.add('active')}
+const c=$('pad')
+function point(e){const r=c.getBoundingClientRect();return [Math.round((e.clientX-r.left)*1600/r.width),Math.round((e.clientY-r.top)*784/r.height)]}
+c.onpointerdown=e=>{if(!e.isPrimary)return;stop();c.setPointerCapture(e.pointerId);stroke={pen,points:[point(e),point(e)]};(b().ink[page]??=[]).push(stroke);render()}
+c.onpointermove=e=>{if(stroke&&e.isPrimary){stroke.points.push(point(e));paint(c,b(),page)}}
+c.onlostpointercapture=()=>{stroke=null;store()}
+$('undo').onclick=()=>{b().ink[page]?.pop();store();render()}
+function go(i){location.hash=String(i+1);route()}
+function wall(){
+ $('wall').replaceChildren()
+ team.forEach((t,i)=>{
+ let art=el('article',''),a=boards[i],h=el('h2',num(i)+'   '+t.name),box=el('div',''),w=el('div',''),can=el('canvas',''),bar=el('div','')
+ bar.className='bar';const open=el('button','Enter →');open.onclick=()=>go(i);bar.append(h,open)
+ can.width=1600;can.height=784;can.style.pointerEvents='none';box.className='board';w.className='writing'
+ box.append(w,can);art.append(bar,box,el('p',a.question));$('wall').append(art);lines(w,a,last(a));paint(can,a,last(a))
+ })
+}
+$('runall').onclick=()=>{
+ if(timer){stop();$('runall').textContent='Play remaining examples';return}
+ function tick(){
+  boards.forEach((a,i)=>{if(a.queue.length){a.lines.push({text:a.queue.shift(),source:'Scripted'});store(i)}})
+  wall()
+  if(!boards.some(a=>a.queue.length)){stop();$('runall').textContent='Examples complete'}
+ }
+ timer=setInterval(tick,1800);$('runall').textContent='Pause examples';tick()
+}
+function route(){
+ stop();let n=Number(location.hash.slice(1)),overview=location.hash==='#all'
+ $('runall').hidden=!overview;$('runall').textContent='Play remaining examples';$('wall').hidden=!overview;$('desk').hidden=overview;$('pop').hidden=$('save').hidden=overview
+ $('all').textContent=overview?'Back to terminal':'All boards'
+ if(overview){document.title='All boards · Chalk room';return wall()}
+ id=Number.isInteger(n)&&n>=1&&n<=10?n-1:0;page=last(b());render()
+}
+team.forEach((t,i)=>{let btn=el('button',t.name);btn.prepend(el('span',num(i)));btn.append(el('em',t.role));btn.onclick=()=>go(i);$('roster').append(btn);$('select').add(new Option(t.name,i))})
+$('select').onchange=()=>go(Number($('select').value))
+$('pop').onclick=()=>window.open(location.href.split('#')[0]+'#'+(id+1),'_blank','popup,width=980,height=920,noopener')
+$('all').onclick=()=>{if($('wall').hidden)location.hash='all';else go(id)}
+$('save').onclick=()=>{let x=el('a','');x.href=URL.createObjectURL(new Blob([team[id].name+' · Simulation\n\n'+transcript(b())],{type:'text/plain'}));x.download='Board-'+num(id)+'.txt';x.click();setTimeout(()=>URL.revokeObjectURL(x.href),2000)}
+$('storage').textContent='Saved in this browser when available. Transcripts include written lines only. Use one editor per board.'
+window.onstorage=e=>{let i=team.findIndex((_,i)=>key(i)===e.key);if(i<0)return;boards[i]=read(i);if(!$('wall').hidden)wall();else if(id===i){stop();page=last(b());render()}}
+window.onhashchange=route;route()
+if(D.token){
+ try{
+  const x=JSON.parse(sessionStorage.getItem('checked20'))
+  if(x&&x.id===id){
+   sessionStorage.removeItem('checked20')
+   const a=b()
+   if(a.draft||a.lines.length>1||Object.keys(a.ink).length){
+    if(!confirm('Archive the current board and open the checked calculation? Your unsent draft will move to the new board.'))throw Error('cancel')
+   }
+   const next=example(id)
+   next.question=x.question;next.lines=x.lines.map(text=>({text,source:x.origin==='Proof studio'?'Proof studio':'Observatory'}));next.queue=[];next.draft=a.draft
+   next.old=a.old.concat({question:a.question,lines:a.lines,ink:a.ink})
+   boards[id]=next;page=0;store();render()
+  }
+ }catch{}
+}
+document.fonts.ready.then(()=>{$('wall').hidden?render():wall()})
+</script></html>

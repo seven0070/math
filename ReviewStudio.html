@@ -1,0 +1,63 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Renaissance 05 • Review studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:4% 5%;max-width:1280px;color:#143c38;background:#f7f5ed;font:16px/1.55 system-ui}header,small{font-size:12px;text-transform:uppercase;letter-spacing:2px;font-weight:bold;color:#984328}header{border-bottom:2px solid;padding-bottom:12px}h1,h2{font:normal clamp(32px,5vw,62px)/1.1 Georgia;margin:22px 0 12px}h2{font-size:29px;margin:6px 0 20px}main{display:grid;grid-template-columns:29% 67%;gap:4%;margin:32px 0}aside{border-right:1px solid #cad3c9;padding-right:20px}button,input,textarea{font:inherit;border-radius:6px;border:1px solid #bccfc4;padding:11px;background:white;color:inherit}button{cursor:pointer;margin:4px 4px 4px 0;background:#145750;color:white}button:hover{background:#944525;color:white}button:focus-visible{outline:3px solid #af602d}nav button{text-align:left;width:100%;background:transparent;color:#143c38;border:0;margin:1px}nav button[aria-pressed=true]{background:#174943;color:white}textarea,input{width:100%;margin:4px 0 16px}label{font-weight:600}section,aside{min-width:0}article{border-radius:9px;padding:18px;background:#e2ebe2;margin-bottom:16px}#total{margin:12px 0}#msg{color:#984328;font-weight:bold}summary{cursor:pointer}#export{font:14px monospace}.secondary{background:#e2ebe2;color:#143c38}progress{width:100%;accent-color:#145750}
+@media(max-width:760px){main{display:block}aside{border:0;padding:0 0 22px}nav{display:grid;grid-template-columns:1fr 1fr}nav button{font-size:14px;padding:7px}}
+</style>
+<header>Renaissance &nbsp; / &nbsp; 05 &nbsp; · &nbsp; Offline workspace</header>
+<h1>Review studio</h1>
+<p>Practice spotting a flawed claim or draft a correction for your own seminar. Each example is fictional. No statement here is attributed to a historical person.</p>
+<main><aside><small>Research notebooks</small><p id=total></p><progress id=meter max=10 value=0 aria-label="Researchers covered"></progress><nav id=team></nav></aside>
+<section><small id=role></small><h2 id=name></h2><article><b>Practice claim</b><p id=example></p><details id=hint><summary>Show a counterexample or check</summary><p id=check></p></details></article>
+<form id=editor>
+<label>Topic keywords<input id=topic maxlength=90 required></label>
+<label>Claim to review<textarea id=claim rows=3 required maxlength=1200></textarea></label>
+<label>Proposed correction<textarea id=correction rows=3 required maxlength=900 placeholder="State a narrower, defensible claim."></textarea></label>
+<label>Evidence or counterexample<textarea id=evidence rows=3 required maxlength=900 placeholder="Give a derivation, checked example or source."></textarea></label>
+<button type=submit>Queue proposal</button><button type=button class=secondary id=fill>Load practice solution</button></form>
+<div id=msg role=status></div></section></main>
+<hr><h2>Transfer to the institute</h2><p>Keep this tab open while drafting. Download the queue before closing. In the local dashboard, choose <b>Review corrections → Import offline notes</b> and paste the JSON below. All proposals require a separate review. No model or server is contacted by this page.</p>
+<div id=queue></div><textarea readonly id=export aria-label="Pending proposals JSON" rows=5></textarea>
+<button id=download>Download JSON</button><button id=select class=secondary>Select JSON</button>
+<script>
+const examples=[
+['John von Neumann','Resource accounting','graph edges adjacency','Scanning all adjacency lists reads each undirected edge once.','In the standard symmetric representation each edge is stored twice.','A graph with one edge has two lists containing one neighbor each.'],
+['Kurt Gödel','Logical audit','graph coloring certificates','One invalid coloring proves the graph cannot be colored.','An invalid assignment rules out only that candidate.','A single edge fails with two red endpoints but passes with one red and one blue.'],
+['Alan Turing','Executable procedures','algorithms termination runtime','If a procedure terminates on every input it must run in polynomial time.','Termination alone gives no polynomial time bound.','A loop emitting every n-bit string terminates after 2^n outputs.'],
+['Srinivasa Ramanujan','Pattern discovery','integer partitions counts','The number of unordered integer partitions doubles at every step.','The doubling rule fails for unordered partitions.','Two has two partitions. Three has three, namely 3, 2+1 and 1+1+1.'],
+['Alexander Grothendieck','Structure and maps','graph maps homomorphisms','A graph homomorphism must be injective.','Nonadjacent vertices may have the same image.','Map the endpoints of a three-vertex path to the same end of a single edge and the middle vertex to its other end.'],
+['Albert Einstein','Operational definitions','clocks signals timing','A round-trip time uniquely determines both one-way travel times.','The midpoint estimate requires a symmetry assumption.','A total of ten time units permits both 3+7 and 5+5 absent additional constraints.'],
+['Isaac Newton','Limiting cases','limits algebra','Canceling a factor of h proves the original quotient is defined at zero.','The canceled expression agrees away from zero and may define a continuous extension.','For h ≠ 0, h²/h equals h. At zero the original expression is 0/0.'],
+['Carl Friedrich Gauss','Modular consistency','modulo arithmetic congruences','Common factors can always be canceled without changing the modulus.','A factor invertible modulo the modulus can be canceled directly. Other factors may require reducing the modulus.','2×1 ≡ 2×4 modulo 6 but 1 and 4 differ modulo 6.'],
+['Leonhard Euler','Graph invariants','graph trails connectivity','Even degrees alone guarantee one closed trail covering all edges.','All vertices of positive degree must also be connected.','Two disjoint triangles have all degrees two. A trail cannot move between the components.'],
+['Richard Feynman','Concrete stress tests','graph coloring obstruction','Every graph without a four-clique admits three colors.','Absence of a four-clique is necessary but insufficient for three-colorability.','Join a hub to every vertex of a five-cycle. No three rim vertices form a triangle. The hub leaves two colors for the odd cycle, which cannot suffice.']
+]
+const $=id=>document.getElementById(id),fields=['topic','claim','correction','evidence'],drafts=examples.map(x=>[x[2],x[3],'','']),queue=[]
+let current=-1
+function show(i){
+ if(current>=0)drafts[current]=fields.map(f=>$(f).value)
+ current=i
+ const x=examples[i]
+ $('role').textContent=x[1];$('name').textContent=x[0];$('example').textContent=x[3];$('check').textContent=x[5];$('hint').open=false
+ fields.forEach((f,j)=>$(f).value=drafts[i][j]);$('msg').textContent=''
+ Array.from($('team').children).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))
+}
+examples.forEach((x,i)=>{let b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+'  '+x[0];b.onclick=()=>show(i);$('team').append(b)})
+function render(){
+ $('queue').replaceChildren()
+ const count=new Set(queue.map(x=>x.member)).size
+ $('total').textContent=count+' / 10 covered · '+queue.length+' queued';$('meter').value=count
+ queue.forEach((x,j)=>{let p=document.createElement('p'),b=document.createElement('button');b.className='secondary';b.textContent='Remove';b.onclick=()=>{queue.splice(j,1);render()};p.append(b,examples[x.member-1][0]+' • '+x.topic);$('queue').append(p)})
+ $('export').value=JSON.stringify(queue,null,2);$('download').disabled=!queue.length
+}
+$('editor').onsubmit=e=>{
+ e.preventDefault()
+ let item={member:current+1}
+ for(const f of fields){item[f]=$(f).value.trim();if(!item[f]){$('msg').textContent='Complete each field.';return}}
+ if(queue.length>=50||queue.some(x=>JSON.stringify(x)===JSON.stringify(item))){$('msg').textContent='Duplicate or queue full (50).';return}
+ queue.push(item);render();$('msg').textContent='Queued for review. Export before closing.'
+}
+$('fill').onclick=()=>{fields.forEach((f,j)=>$(f).value=examples[current][j+2]);$('msg').textContent='Practice solution loaded. Check the evidence before queuing.'}
+$('select').onclick=()=>$('export').select()
+$('download').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('export').value],{type:'application/json'}));a.download='proposals.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+show(0);render()
+</script></html>
